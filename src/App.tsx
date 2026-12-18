@@ -6,6 +6,7 @@ import type { Area, Ciclo, Intencao, Painel } from './types'
 import { Cabecalho } from './components/Cabecalho'
 import Tempo from './areas/Tempo'
 import Caixa from './areas/Caixa'
+import { LinguaIdeias } from './components/LinguaIdeias'
 import Educativo from './areas/Educativo'
 import { exportarJson, lerBackup, useDados } from './lib/store'
 import { cicloAtual, parseCiclo } from './lib/util'
@@ -33,6 +34,7 @@ export default function App() {
   const [msgBackup, setMsgBackup] = useState('')
   const refArquivo = useRef<HTMLInputElement>(null)
   const [captura, setCaptura] = useState(false)
+  const [ideiasAberta, setIdeiasAberta] = useState(false)
 
   // a URL (#/tempo, #/caixa, #/educativo) acompanha a área: o botão voltar e links diretos funcionam
   useEffect(() => {
@@ -42,6 +44,8 @@ export default function App() {
   }, [])
 
   const irPara = useCallback((a: Area, painel?: Painel) => {
+    // ideias moram na língua lateral: abre por cima de qualquer tela
+    if (painel === 'nova-ideia') { setIdeiasAberta(true); return }
     if (areaDoHash() !== a) history.pushState(null, '', `#/${a}`)
     setArea(a)
     setIntencao((i) => ({ area: a, painel, n: i.n + 1 }))
@@ -64,6 +68,8 @@ export default function App() {
     <div className="fundo-mes min-h-screen" style={varsDoMes(parseCiclo(ciclo).mes) as React.CSSProperties}>
     <div className="mx-auto max-w-3xl px-3 pb-32 pt-3 lg:max-w-6xl lg:pb-12 lg:pl-32 lg:pr-8 lg:pt-6">
       <Cabecalho ciclo={ciclo} setCiclo={setCiclo} onHoje={() => { setCiclo(cicloAtual()); irPara('tempo', 'hoje') }} />
+
+      <LinguaIdeias dados={dados} alterar={alterar} aberta={ideiasAberta} setAberta={setIdeiasAberta} />
 
       <main className="mt-8">
         {area === 'tempo' && <Tempo dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} irPara={irPara} />}

@@ -30,19 +30,17 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
   const [formMarco, setFormMarco] = useState(false)
   const refPrior = useRef<HTMLInputElement>(null)
   const refTituloMarco = useRef<HTMLInputElement>(null)
-  const refIdeia = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => setSelecionado(hojeIso.startsWith(ciclo) ? hojeIso : dataNoCiclo(ciclo, 1)), [ciclo, hojeIso])
 
   const abrirMarco = () => { setFormMarco(true); setTimeout(() => { refTituloMarco.current?.focus(); refTituloMarco.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 80) }
   const focarPrior = () => setTimeout(() => { refPrior.current?.focus(); refPrior.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 60)
-  const focarIdeia = () => setTimeout(() => { refIdeia.current?.focus(); refIdeia.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 60)
+  const focarIdeia = () => irPara('tempo', 'nova-ideia')
 
   useEffect(() => {
     if (intencao.area !== 'tempo') return
     if (intencao.painel === 'nova-prioridade') focarPrior()
     if (intencao.painel === 'novo-marco') abrirMarco()
-    if (intencao.painel === 'nova-ideia') focarIdeia()
     if (intencao.painel === 'hoje') { setSelecionado(hoje()); setVista('grade') }
   }, [intencao])
 
@@ -157,7 +155,6 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
         )}
       </section>
 
-      <Ideias dados={dados} alterar={alterar} refIdeia={refIdeia} />
       </div>
     </div>
   )
@@ -299,43 +296,6 @@ function ListaDoMes({ ciclo, dados, onFeito, onNovo }: { ciclo: Ciclo; dados: Da
         )
       })}
     </div>
-  )
-}
-
-function Ideias({ dados, alterar, refIdeia }: { dados: Dados; alterar: (fn: (d: Dados) => Dados) => void; refIdeia: React.RefObject<HTMLTextAreaElement> }) {
-  const [texto, setTexto] = useState('')
-  const ideias = [...dados.ideias].sort((a, b) => b.criado.localeCompare(a.criado))
-  const salvar = () => { const t = texto.trim(); if (!t) return; alterar((d) => ({ ...d, ideias: [...d.ideias, { id: novoId(), texto: t, criado: new Date().toISOString() }] })); setTexto('') }
-  const p2 = (n: number) => String(n).padStart(2, '0')
-  const quando = (s: string) => { const d = new Date(s); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)} · ${p2(d.getHours())}:${p2(d.getMinutes())}` }
-  return (
-    <section aria-labelledby="t-ideias">
-      <Titulo className="mb-3"><span id="t-ideias">Espaço de ideias</span></Titulo>
-      {/* folha pontilhada, como as páginas "Espaço de ideias" do calendário impresso */}
-      <div className="folha rounded-[20px] px-5 pb-6 pt-4">
-        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); salvar() }}>
-          <label htmlFor="nova-ideia" className="sr-only">Nova ideia</label>
-          <textarea id="nova-ideia" ref={refIdeia} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }}
-            placeholder="Solta a ideia…" maxLength={400}
-            className="manuscrito max-h-64 min-h-[64px] flex-1 resize-none border-b-2 border-dashed border-marrom/25 bg-transparent text-[24px] leading-[32px] outline-none placeholder:text-marrom/35 focus:border-[var(--mes-forte)]" />
-          <button type="submit" className="mb-1 grid h-11 w-11 shrink-0 place-items-center rounded-full mes-cheio transition disabled:opacity-25" disabled={!texto.trim()} aria-label="Guardar ideia"><ArrowRight size={18} /></button>
-        </form>
-        {ideias.length === 0 ? (
-          <p className="manuscrito pt-4 text-[22px] leading-[32px] text-marrom/55">Joga aqui o que tá rodando na cabeça. Decidir fica pra depois.</p>
-        ) : (
-          <ol className="pt-5">
-            {ideias.map((i) => (
-              <li key={i.id} className="group relative pb-4">
-                <span className="manuscrito block text-[17px] leading-[32px] text-marrom/45">{quando(i.criado)}</span>
-                <p className="manuscrito whitespace-pre-wrap pr-9 text-[25px] leading-[32px] text-marrom">{i.texto}</p>
-                <button className="absolute right-0 top-7 grid h-9 w-9 place-items-center rounded-full text-marrom/40 transition hover:bg-white hover:text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" aria-label="Apagar ideia" onClick={() => alterar((d) => ({ ...d, ideias: d.ideias.filter((x) => x.id !== i.id) }))}><Trash2 size={15} /></button>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-    </section>
   )
 }
 
