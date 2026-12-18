@@ -55,6 +55,7 @@ Fonte: PDF "OCP Adesivos · redesenho" (dez/2026). Vale para todos os produtos O
 - Uma cor de destaque por bloco, nunca três. Sem caixas dentro de caixas: separar com espaço ou linha.
 - Sombra só no que flutua (menu, mapa). Degradê só no topo (abertura) e na pílula de criar do menu.
 - Menu (igual ao Adesivos atual): uma barra creme brilhante e flutuante, ícones em contorno marrom/vinho, botão central redondo (no Mapa, rosa `#ff8cc5`; no Adesivos, lima) com borda branca e avatar da conta na ponta. No celular fica embaixo; no computador (`lg:`) vira barra lateral vertical à esquerda.
+- No topo da abertura fica a bolinha-calendário com o dia de hoje (mês abreviado + número); tocar nela volta pro mês atual e seleciona hoje na aba Tempo.
 - "Conta e ajustes" é uma área própria (`#/conta`), aberta pelo avatar do menu: Sua conta, Backup e Sobre. Não repetir esses blocos no fim das outras telas.
 
 ## Cor de cada mês

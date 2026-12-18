@@ -43,6 +43,7 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
     if (intencao.painel === 'nova-prioridade') focarPrior()
     if (intencao.painel === 'novo-marco') abrirMarco()
     if (intencao.painel === 'nova-ideia') focarIdeia()
+    if (intencao.painel === 'hoje') { setSelecionado(hoje()); setVista('grade') }
   }, [intencao])
 
   const marcosDoMes = dados.marcos.filter((m) => m.data.startsWith(ciclo)).sort((a, b) => a.data.localeCompare(b.data))

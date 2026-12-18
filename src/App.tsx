@@ -63,7 +63,7 @@ export default function App() {
   return (
     <div className="fundo-mes min-h-screen" style={varsDoMes(parseCiclo(ciclo).mes) as React.CSSProperties}>
     <div className="mx-auto max-w-3xl px-3 pb-32 pt-3 lg:max-w-6xl lg:pb-12 lg:pl-32 lg:pr-8 lg:pt-6">
-      <Cabecalho ciclo={ciclo} setCiclo={setCiclo} />
+      <Cabecalho ciclo={ciclo} setCiclo={setCiclo} onHoje={() => { setCiclo(cicloAtual()); irPara('tempo', 'hoje') }} />
 
       <main className="mt-8">
         {area === 'tempo' && <Tempo dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} irPara={irPara} />}

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Ciclo } from '../types'
 import { estacaoDoMes } from '../lib/season'
 import { PALETAS, paletaDoMes } from '../lib/meses'
-import { moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
+import { MESES, moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
 
 /** frase de abertura de cada mês: movimento sem pressão (verbo pra frente, nada de prazo, cobrança ou conta) */
 const FRASES = [
@@ -21,7 +21,7 @@ const FRASES = [
   'Encosta, respira e guarda o que valeu.',
 ]
 
-export function Cabecalho({ ciclo, setCiclo, conta }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void; conta?: ReactNode }) {
+export function Cabecalho({ ciclo, setCiclo, conta, onHoje }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void; conta?: ReactNode; onHoje: () => void }) {
   const { ano, mes } = parseCiclo(ciclo)
   const est = estacaoDoMes(mes)
   const pal = paletaDoMes(mes)
@@ -32,7 +32,7 @@ export function Cabecalho({ ciclo, setCiclo, conta }: { ciclo: Ciclo; setCiclo: 
       <div className="relative overflow-hidden rounded-[32px] p-5 pb-6"
         style={{ background: `radial-gradient(70% 55% at 100% 100%, ${pal.forte} 0%, transparent 70%), linear-gradient(165deg, var(--mes-a) 0%, var(--mes-b) 52%, var(--mes-c) 100%)`, transition: 'background .6s' }}>
         <div className="flex items-center justify-between">
-          <span className="whitespace-nowrap rounded-[10px] bg-white px-2.5 py-1 text-[13px] font-bold text-marrom">OCP Mapa do Tempo</span>
+          <BolinhaHoje onClick={onHoje} />
           <span className="flex items-center gap-2"><span className="etiqueta whitespace-nowrap">{est.nome} · {pal.nome}</span>{conta}</span>
         </div>
 
@@ -58,5 +58,20 @@ export function Cabecalho({ ciclo, setCiclo, conta }: { ciclo: Ciclo; setCiclo: 
         })}
       </div>
     </header>
+  )
+}
+
+/** bolinha-calendário com o dia de hoje: volta pro mês e dia atuais */
+function BolinhaHoje({ onClick }: { onClick: () => void }) {
+  const agora = new Date()
+  const mes = MESES[agora.getMonth()]
+  return (
+    <button onClick={onClick} aria-label={`Voltar pra hoje, ${agora.getDate()} de ${mes}`} title="Voltar pra hoje"
+      className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-full bg-white text-marrom shadow-[0_6px_16px_-8px_rgb(84_20_44/.5)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+      <span className="flex flex-col items-center leading-none">
+        <span className="mono text-[9px] font-medium" style={{ color: 'var(--mes-forte)' }}>{mes.slice(0, 3)}</span>
+        <span className="text-[20px] font-extrabold tracking-tight">{agora.getDate()}</span>
+      </span>
+    </button>
   )
 }
