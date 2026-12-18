@@ -50,3 +50,11 @@ body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* iPhone: o campo de data nativo ignora a largura e vaza da caixa; aqui ele respeita o cartão */
+input[type="date"].campo, input[type="time"].campo {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+  text-align: left;
+}
+input[type="date"].campo::-webkit-date-and-time-value { text-align: left; margin: 0; }

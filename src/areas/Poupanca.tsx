@@ -167,7 +167,7 @@ export function Caixinhas({ dados, alterar }: { dados: Dados; alterar: Alterar }
             </button>
           )
         })}
-        <button onClick={() => setNova(true)} className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-rosinha text-sm font-bold text-marrom/80 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+        <button data-nova-caixinha onClick={() => setNova(true)} className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-[20px] border-2 border-dashed border-rosinha text-sm font-bold text-marrom/80 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
           <Plus size={22} /> Nova caixinha
         </button>
       </div>

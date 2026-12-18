@@ -43,6 +43,8 @@ export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Pro
     const p = intencao.painel
     if (p === 'novo-lancamento') setTimeout(() => refValor.current?.focus(), 80)
     if (p === 'teto') { setEditandoTeto(true); setTimeout(() => refTeto.current?.focus(), 80) }
+    if (p === 'metas' || p === 'nova-caixinha') setTimeout(() => document.getElementById(p === 'metas' ? 'c-metas' : 'c-cx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+    if (p === 'nova-caixinha') setTimeout(() => (document.querySelector('[data-nova-caixinha]') as HTMLButtonElement | null)?.click(), 400)
     if (p === 'fechamento') setTimeout(() => refFech.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
     if (p === 'copiar-fixos') {
       setDestaqueCopiar(true)
@@ -317,7 +319,7 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
       </div>
       {marcos.length > 0 && (
         <div>
-          <label className="rotulo" htmlFor="l-marco">Ligado a um marco do Tempo (opcional)</label>
+          <label className="rotulo" htmlFor="l-marco">Ligado a um evento do Tempo (opcional)</label>
           <select id="l-marco" className="campo" value={marcoId} onChange={(e) => setMarcoId(e.target.value)}>
             <option value="">Nenhum</option>
             {marcos.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}

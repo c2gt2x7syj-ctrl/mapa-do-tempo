@@ -61,7 +61,7 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
         proximoCaixa={proximoCaixa}
         atalhos={[
           { nome: 'Novo gasto', Icone: Wallet, f: () => irPara('caixa', 'novo-lancamento') },
-          { nome: 'Novo marco', Icone: Plus, f: abrirMarco },
+          { nome: 'Novo evento', Icone: Plus, f: abrirMarco },
           { nome: 'Prioridade', Icone: Target, f: focarPrior },
           { nome: 'Ideia', Icone: Lightbulb, f: focarIdeia },
         ]}
@@ -125,9 +125,9 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
 
       <section aria-labelledby="t-marcos">
         <div className="mb-3 flex items-end justify-between gap-3">
-          <Titulo><span id="t-marcos">Marcos</span></Titulo>
+          <Titulo><span id="t-marcos">Eventos</span></Titulo>
           <button className="btn-claro" onClick={() => (formMarco ? setFormMarco(false) : abrirMarco())} aria-expanded={formMarco}>
-            {formMarco ? <X size={16} /> : <Plus size={16} />} {formMarco ? 'Fechar' : 'Novo marco'}
+            {formMarco ? <X size={16} /> : <Plus size={16} />} {formMarco ? 'Fechar' : 'Novo evento'}
           </button>
         </div>
         {formMarco && <FormMarco inputRef={refTituloMarco} ciclo={ciclo} dataInicial={selecionado} onSalvar={(m) => { alterar((d) => ({ ...d, marcos: [...d.marcos, m] })); setFormMarco(false) }} />}
@@ -185,7 +185,7 @@ function Hoje({ ciclo, selecionado, setSelecionado, dados, proximoCaixa, atalhos
           const tem = dados.marcos.some((m) => m.data === k)
           const tom = dados.dias[k]
           return (
-            <button key={k} disabled={fora} onClick={() => setSelecionado(k)} aria-pressed={sel} aria-label={`${DIA_LONGO[dataDe(k).getDay()]} ${diaDe(k)}${tem ? ', com marco' : ''}`}
+            <button key={k} disabled={fora} onClick={() => setSelecionado(k)} aria-pressed={sel} aria-label={`${DIA_LONGO[dataDe(k).getDay()]} ${diaDe(k)}${tem ? ', com evento' : ''}`}
               className={`flex flex-col items-center gap-1 rounded-full py-2.5 transition disabled:opacity-30 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${sel ? 'mes-cheio' : 'bg-cinza'}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${tem ? (sel ? 'bg-ouro' : 'bg-laranja') : 'bg-transparent'}`} />
               <span className={`text-[11px] ${sel ? 'opacity-80' : 'text-marrom/55'}`}>{DIAS_SEMANA[dataDe(k).getDay()].toLowerCase()}</span>
@@ -234,7 +234,7 @@ function Grade({ ciclo, dados, selecionado, setSelecionado, onTom }: { ciclo: Ci
         const M = marcos[0] ? TIPOS_MARCO[marcos[0].tipo] : null
         return (
           <div key={k} className="relative flex h-[58px] flex-col items-center">
-            <button onClick={() => setSelecionado(k)} aria-pressed={sel} aria-label={`Dia ${dia}${marcos.length ? `, ${marcos.length} marco(s)` : ''}`}
+            <button onClick={() => setSelecionado(k)} aria-pressed={sel} aria-label={`Dia ${dia}${marcos.length ? `, ${marcos.length} evento(s)` : ''}`}
               className={`grid h-9 w-9 place-items-center rounded-full text-[15px] font-semibold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${sel ? 'mes-cheio' : k === hojeIso ? 'ring-2 ring-[var(--mes-forte)]' : ''}`}
               style={M && !sel ? { background: M.cor + '40' } : undefined}>
               {dia}
@@ -304,7 +304,7 @@ function DiaSelecionado({ dia, marcos, tom, onTom, onNovoMarco, onFeito }: { dia
     <div className="mt-4 border-t border-marrom/10 pt-4">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-[15px] font-bold">{diaDe(dia)} de {MESES[Number(dia.slice(5, 7)) - 1]} · {DIA_LONGO[dataDe(dia).getDay()]}</p>
-        <button className="btn-mini" onClick={onNovoMarco}><Plus size={14} /> marco</button>
+        <button className="btn-mini" onClick={onNovoMarco}><Plus size={14} /> evento</button>
       </div>
       <div className="abas grid-cols-3 !bg-white" role="radiogroup" aria-label="Tom do dia">
         {FORMAS.map((f) => (
@@ -351,7 +351,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
   return (
     <form className="cartao mb-4 space-y-4" onSubmit={(e) => {
       e.preventDefault()
-      if (!titulo.trim()) return setMsg('Dê um nome ao marco.')
+      if (!titulo.trim()) return setMsg('Dê um nome ao evento.')
       if (!data) return setMsg('Escolha a data.')
       onSalvar({ id: novoId(), titulo: titulo.trim(), data, tipo, impactaCaixa: caixa })
     }}>
@@ -361,7 +361,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
       </div>
       <div>
         <span className="rotulo">Tipo</span>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo do marco">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo do evento">
           {(Object.keys(TIPOS_MARCO) as TipoMarco[]).map((k) => { const t = TIPOS_MARCO[k]; const on = tipo === k; return (
             <button type="button" key={k} role="radio" aria-checked={on} onClick={() => { setTipo(k); setCaixa(MEXE_NO_CAIXA.includes(k)) }}
               className="filtro" style={on ? { background: t.cor, color: t.tinta, borderColor: t.cor } : undefined}>
@@ -379,7 +379,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
         Mexe no bolso (entra ou sai dinheiro por causa dele)
       </label>
       {msg && <p className="text-sm text-laranja" role="alert">{msg}</p>}
-      <button className="btn btn-largo" type="submit">Salvar marco</button>
+      <button className="btn btn-largo" type="submit">Salvar evento</button>
     </form>
   )
 }

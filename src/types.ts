@@ -95,6 +95,8 @@ export type Painel =
   | 'copiar-fixos'
   | 'nova-ideia'
   | 'hoje'
+  | 'metas'
+  | 'nova-caixinha'
 
 export interface Intencao {
   area: Area
