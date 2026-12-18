@@ -4,7 +4,7 @@ import { brl, formatarData } from './util'
 /** Um aviso que o servidor manda de manhã (8h de Brasília) no dia `dia`. */
 export interface Aviso { chave: string; dia: string; titulo: string; corpo: string; url: string }
 
-const NOMES_TIPO: Record<string, string> = { projeto: 'Projeto', lancamento: 'Lançamento', viagem: 'Viagem', pausa: 'Pausa', imposto: 'Imposto', vencimento: 'Vencimento' }
+const NOMES_TIPO: Record<string, string> = { projeto: 'Projeto', reuniao: 'Reunião', lancamento: 'Lançamento', viagem: 'Viagem', pausa: 'Pausa', imposto: 'Imposto', vencimento: 'Vencimento' }
 
 const somar = (dia: string, n: number) => {
   const [a, m, d] = dia.split('-').map(Number)
@@ -24,7 +24,7 @@ export function gerarAvisos(dados: Dados, antes: number[], hoje: string, janela 
   const itens: Item[] = []
   for (const m of dados.marcos) {
     if (m.feito) continue
-    itens.push({ dia: m.data, titulo: m.titulo, detalhe: NOMES_TIPO[m.tipo] + (m.impactaCaixa ? ' · mexe no bolso' : '') })
+    itens.push({ dia: m.data, titulo: m.hora ? `${m.titulo} às ${m.hora}` : m.titulo, detalhe: NOMES_TIPO[m.tipo] + (m.link ? ' · tem link da reunião' : '') + (m.impactaCaixa ? ' · mexe no bolso' : '') })
   }
   for (const l of dados.lancamentos) {
     if (l.status !== 'previsto' || l.tipo === 'entrada' || l.marcoId) continue

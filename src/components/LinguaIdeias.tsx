@@ -93,7 +93,7 @@ export function LinguaIdeias({ dados, alterar, aberta, setAberta }: Props) {
           onPointerCancel={fim}
           aria-expanded={aberta}
           aria-label={aberta ? 'Recolher espaço de ideias' : `Abrir espaço de ideias${ideias.length ? ` (${ideias.length})` : ''}`}
-          className="folha absolute top-[38%] flex touch-none select-none flex-col items-center gap-2 rounded-l-[22px] py-4 text-marrom shadow-[-8px_8px_22px_-12px_rgb(84_20_44/.45)] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
+          className="folha papel absolute top-[38%] flex touch-none select-none flex-col items-center gap-2 rounded-l-[22px] py-4 text-marrom shadow-[-8px_8px_22px_-12px_rgb(84_20_44/.45)] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
           style={{ left: -LARGURA_LINGUA, width: LARGURA_LINGUA, cursor: arrastando ? 'grabbing' : 'grab' }}
         >
           <span className="grid h-7 w-7 place-items-center rounded-full mes-cheio"><Lightbulb size={15} /></span>
@@ -103,7 +103,7 @@ export function LinguaIdeias({ dados, alterar, aberta, setAberta }: Props) {
           <span aria-hidden className="mt-1 h-6 w-[3px] rounded-full bg-marrom/25" />
         </button>
 
-        <div className="folha flex h-full flex-col overflow-hidden rounded-l-[28px] shadow-[-24px_0_48px_-24px_rgb(84_20_44/.45)]">
+        <div className="folha papel flex h-full flex-col overflow-hidden rounded-l-[28px] shadow-[-24px_0_48px_-24px_rgb(84_20_44/.45)]">
           <header className="flex items-center justify-between gap-3 px-5 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
             <h2 className="titulo">Espaço de ideias</h2>
             <button className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-marrom transition hover:bg-cinza focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" aria-label="Fechar" onClick={() => setAberta(false)}><X size={18} /></button>
@@ -114,19 +114,19 @@ export function LinguaIdeias({ dados, alterar, aberta, setAberta }: Props) {
             <textarea id="nova-ideia" ref={refTexto} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }}
               placeholder="Solta a ideia…" maxLength={400} tabIndex={aberta ? 0 : -1}
-              className="max-h-48 min-h-[64px] flex-1 resize-none border-b-2 border-dashed border-marrom/25 bg-transparent text-[18px] font-medium leading-[32px] text-marrom outline-none placeholder:text-marrom/35 focus:border-[var(--mes-forte)]" />
+              className="manuscrito max-h-48 min-h-[64px] flex-1 resize-none border-b-2 border-dashed border-marrom/25 bg-transparent text-[25px] leading-[32px] text-marrom outline-none placeholder:text-marrom/35 focus:border-[var(--mes-forte)]" />
             <button type="submit" tabIndex={aberta ? 0 : -1} className="mb-1 grid h-11 w-11 shrink-0 place-items-center rounded-full mes-cheio transition disabled:opacity-25" disabled={!texto.trim()} aria-label="Guardar ideia"><ArrowRight size={18} /></button>
           </form>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-28 pt-5">
             {ideias.length === 0 ? (
-              <p className="text-[16px] leading-[32px] text-marrom/60">Joga aqui o que tá rodando na cabeça. Decidir fica pra depois.</p>
+              <p className="manuscrito text-[23px] leading-[32px] text-marrom/55">Joga aqui o que tá rodando na cabeça. Decidir fica pra depois.</p>
             ) : (
               <ol>
                 {ideias.map((i) => (
                   <li key={i.id} className="group relative pb-4">
                     <span className="mono block text-[10px] leading-[32px] text-marrom/50">{quando(i.criado)}</span>
-                    <p className="whitespace-pre-wrap pr-9 text-[17px] font-medium leading-[32px] text-marrom">{i.texto}</p>
+                    <p className="manuscrito whitespace-pre-wrap pr-9 text-[25px] leading-[32px] text-marrom">{i.texto}</p>
                     <button tabIndex={aberta ? 0 : -1} className="absolute right-0 top-7 grid h-9 w-9 place-items-center rounded-full text-marrom/40 transition hover:bg-white hover:text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" aria-label="Apagar ideia" onClick={() => alterar((d) => ({ ...d, ideias: d.ideias.filter((x) => x.id !== i.id) }))}><Trash2 size={15} /></button>
                   </li>
                 ))}

@@ -84,6 +84,7 @@ export function juntar(conta: Dados, local: Dados): Dados {
     ideias: porId(conta.ideias, local.ideias),
     caixinhas: porId(conta.caixinhas, local.caixinhas),
     movimentos: porId(conta.movimentos, local.movimentos),
+    fontes: porId(conta.fontes ?? [], local.fontes ?? []),
     metas: conta.metas.valores.length ? { ...conta.metas, jaGuardado: conta.metas.jaGuardado || local.metas.jaGuardado } : local.metas,
     dias: { ...local.dias, ...conta.dias },
     tetos: { ...local.tetos, ...conta.tetos },

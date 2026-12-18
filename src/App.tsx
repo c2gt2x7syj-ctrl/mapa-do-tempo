@@ -8,6 +8,8 @@ import Tempo from './areas/Tempo'
 import Caixa from './areas/Caixa'
 import { LinguaIdeias } from './components/LinguaIdeias'
 import { PainelAvisos } from './components/PainelAvisos'
+import { Agendas } from './components/Agendas'
+import { useFontes } from './lib/integracoes'
 import Educativo from './areas/Educativo'
 import { exportarJson, lerBackup, useDados } from './lib/store'
 import { cicloAtual, parseCiclo } from './lib/util'
@@ -29,6 +31,7 @@ export default function App() {
   const { dados, alterar, substituir, erroSalvar } = useDados()
   const { sessao, estado, fazerLogin, fazerLogout } = useConta(dados, substituir)
   const [entrando, setEntrando] = useState(false)
+  const { sincronizar, ocupadas } = useFontes(dados, alterar)
   const [area, setArea] = useState<Area>(areaDoHash())
   const [ciclo, setCiclo] = useState<Ciclo>(cicloAtual())
   const [intencao, setIntencao] = useState<Intencao>({ area: 'tempo', n: 0 })
@@ -94,6 +97,9 @@ export default function App() {
               <button className="btn" onClick={() => setEntrando(true)}>Entrar</button>
             </div>
           )}
+        </Bloco>
+        <Bloco titulo="Agendas e apps" id="agendas" abertoInicial>
+          <Agendas dados={dados} alterar={alterar} logado={!!sessao} onEntrar={() => setEntrando(true)} sincronizar={sincronizar} ocupadas={ocupadas} />
         </Bloco>
         <Bloco titulo="Avisos" id="avisos" abertoInicial>
           <PainelAvisos dados={dados} />

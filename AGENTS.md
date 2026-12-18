@@ -27,6 +27,7 @@ Web app de planner de ciclos + caixa leve + educativo gratuito. MVP sem backend:
 - Front: `src/lib/conta.ts` (chamadas e junção dos dados) e `src/lib/useConta.ts` (sincroniza 1,2 s após cada edição). Só a chave publicável vai no código; nunca coloque chave secreta no front.
 - Criar conta e trocar senha acontecem no Adesivos Ocupretar.
 - Avisos (Web Push): `supabase/mapa_push.sql` (inscrições + agenda por aparelho), `api/avisos.js` (cron diário da Vercel às 11h UTC = 8h de Brasília, em `vercel.json`; POST `acao: 'teste'`), `public/sw.js`, `src/lib/avisos.ts` (monta a agenda; testado) e `src/lib/useAvisos.ts`. A chave privada VAPID fica **só** na variável `MAPA_PUSH_CHAVE` da Vercel; o banco guarda só o hash de `sha256('mapa-rpc:' + chave)`. Trocar a chave = gerar par novo, atualizar `VAPID_PUBLICA` (front e api) e o hash no SQL.
+- Agendas e apps (Conta e ajustes): **exportar** = link .ics por conta (`supabase/mapa_feeds.sql`, `api/agenda.js?t=`; assinável no Google Agenda, Apple, Outlook, Notion Calendar); **importar** = `api/importar.js` (link iCal com RRULE/fuso/Meet, ou banco do Notion por integração interna; a chave do Notion fica só no aparelho) + `src/lib/fontes.ts` (`aplicarImportacao`, testado: atualiza por uid, tira só o futuro que sumiu, não desfaz "feito"; id fixo por fonte+uid) + `src/lib/integracoes.ts` (sincroniza ao abrir e a cada 6 h). Eventos importados não são editáveis no Mapa (mudou lá, muda aqui). Evento tem hora, link de reunião (botão "Criar sala no Google Meet"), local e notas; a folha do evento leva pro Google Agenda e baixa .ics, como no Radar.
 - Valores em reais com 2 casas, sempre via `lerValor` (aceita `1.250,50`, `1250,5`, `1250.5`) e `brl`.
 - Máximo de 3 prioridades por ciclo.
 - Status: entrada `previsto`/`recebido`; saídas e reservas `previsto`/`pago`. "Realizado" = não está `previsto`.
@@ -58,7 +59,7 @@ Fonte: PDF "OCP Adesivos · redesenho" (dez/2026). Vale para todos os produtos O
 - Sombra só no que flutua (menu, mapa). Degradê só no topo (abertura) e na pílula de criar do menu.
 - Menu (igual ao Adesivos atual): uma barra creme brilhante e flutuante, ícones em contorno marrom/vinho, botão central redondo (no Mapa, rosa `#ff8cc5`; no Adesivos, lima) com borda branca e avatar da conta na ponta. No celular fica embaixo; no computador (`lg:`) vira barra lateral vertical à esquerda.
 - No topo da abertura fica a bolinha-calendário com o dia de hoje (mês abreviado + número); tocar nela volta pro mês atual e seleciona hoje na aba Tempo.
-- Espaço de ideias = "língua" presa na borda direita (`src/components/LinguaIdeias.tsx`): arrasta pro lado ou toca e a folha pontilhada sai junto (texto em Figtree, como o resto do app); o painel `nova-ideia` abre a língua de qualquer tela.
+- Espaço de ideias = "língua" presa na borda direita (`src/components/LinguaIdeias.tsx`): arrasta pro lado ou toca e a folha pontilhada sai junto (título em Figtree; o que se escreve na folha é manuscrito em Caveat, sobre papel `.papel` com pontos bem leves); o painel `nova-ideia` abre a língua de qualquer tela.
 - "Conta e ajustes" é uma área própria (`#/conta`), aberta pelo avatar do menu: Sua conta, Backup e Sobre. Não repetir esses blocos no fim das outras telas.
 
 ## Cor de cada mês

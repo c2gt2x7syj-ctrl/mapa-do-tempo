@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRightLeft, PiggyBank, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import type { Caixinha, Ciclo, Dados, Movimento } from '../types'
-import { Titulo, Vazio } from '../components/ui'
+import { Folha, Titulo, Vazio } from '../components/ui'
 import { progressoMetas, resumoDoAno, saldosCaixinhas } from '../lib/finance'
 import { PALETAS } from '../lib/meses'
 import { brl, formatarData, hoje, lerValor, MESES, novoId, parseCiclo } from '../lib/util'
@@ -178,19 +178,6 @@ export function Caixinhas({ dados, alterar }: { dados: Dados; alterar: Alterar }
   )
 }
 
-function Folha({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgb(40_20_5/.5)] sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) onFechar() }} onKeyDown={(e) => { if (e.key === 'Escape') onFechar() }}>
-      <div role="dialog" aria-modal="true" aria-label={titulo} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-creme p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[28px]">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="truncate text-xl font-extrabold">{titulo}</h2>
-          <button className="btn-mini !px-2" aria-label="Fechar" onClick={onFechar} autoFocus><X size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  )
-}
 
 function NovaCaixinha({ onFechar, onCriar }: { onFechar: () => void; onCriar: (nome: string, meta: number) => void }) {
   const [nome, setNome] = useState('')

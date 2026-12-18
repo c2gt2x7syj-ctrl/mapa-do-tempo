@@ -18,7 +18,7 @@ body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font
 @layer components {
   .manuscrito { font-family: Caveat, 'Patrick Hand', cursive; font-weight: 500; letter-spacing: .005em; }
   /* folha pontilhada: pontos lavanda a cada 16 px, como o caderno do calendário */
-  .folha { background-color: #ffffff; background-image: radial-gradient(circle at 1.5px 1.5px, rgb(201 154 234 / .55) 1.3px, transparent 1.6px); background-size: 16px 16px; background-position: 12px 10px; }
+  .folha { background-color: #ffffff; background-image: radial-gradient(circle at 1.5px 1.5px, rgb(201 154 234 / .28) 1.2px, transparent 1.6px); background-size: 16px 16px; background-position: 12px 10px; }
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
   .pontos { font-family: Doto, 'IBM Plex Mono', monospace; font-weight: 900; }
   .titulo { @apply text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-marrom; }
@@ -58,3 +58,14 @@ input[type="date"].campo, input[type="time"].campo {
   text-align: left;
 }
 input[type="date"].campo::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+/* papel: grão leve e um tom quente, sob os pontos da folha de ideias */
+.papel {
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(circle at 1.5px 1.5px, rgb(201 154 234 / .28) 1.2px, transparent 1.6px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .41 0 0 0 0 .24 0 0 0 0 .07 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 0% 0%, rgb(253 227 204 / .35), transparent 60%);
+  background-size: 16px 16px, 160px 160px, 100% 100%;
+  background-position: 12px 10px, 0 0, 0 0;
+}

@@ -3,9 +3,10 @@
 // POST { acao: 'teste', endpoint, auth }: manda um aviso de teste pro próprio aparelho.
 // A chave privada fica só na variável MAPA_PUSH_CHAVE da Vercel.
 import crypto from 'node:crypto'
+import { json, lerCorpo, rpc } from './_lib/comum.js'
 
-const URL_RPC = 'https://mijpmknmarazjaiysmnc.supabase.co/rest/v1/rpc'
-const CHAVE_PUBLICA_SUPABASE = 'sb_publishable_4MmJp7izM-JKWBgnhdCEsA_2uqRm00W'
+
+
 export const VAPID_PUBLICA = 'BOIOzEpHPzjpClQmL4h9HJdxW2c5s2uCqtAA5izeXB0jdFCSAV1QnHjQXtuJAuiXcI84NHcKRKaRHtFHhqIGRQ4'
 const ASSUNTO = 'mailto:ocupretar@gmail.com'
 
@@ -55,12 +56,6 @@ async function enviar(inscricao, dados, d) {
   return r.status
 }
 
-async function rpc(fn, corpo) {
-  const r = await fetch(URL_RPC + '/' + fn, { method: 'POST', headers: { apikey: CHAVE_PUBLICA_SUPABASE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
-  if (!r.ok) throw new Error(fn + ' ' + r.status)
-  const t = await r.text()
-  return t ? JSON.parse(t) : null
-}
 
 // data de hoje em Brasília
 function hojeBR() {
@@ -70,20 +65,7 @@ function horaBR() {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hour12: false }).format(new Date()))
 }
 
-function json(res, status, corpo) {
-  res.statusCode = status
-  res.setHeader('Content-Type', 'application/json')
-  res.setHeader('Cache-Control', 'no-store')
-  res.end(JSON.stringify(corpo))
-}
 
-async function lerCorpo(req) {
-  if (req.body && typeof req.body === 'object') return req.body
-  if (typeof req.body === 'string') return JSON.parse(req.body || '{}')
-  let d = ''
-  for await (const p of req) { d += p; if (d.length > 4096) throw new Error('grande') }
-  return JSON.parse(d || '{}')
-}
 
 export default async function handler(req, res) {
   const k = chaves()

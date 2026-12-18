@@ -1,9 +1,10 @@
-import { Bus, CalendarClock, Car, Coins, Folder, GraduationCap, HeartPulse, Home, Landmark, Laptop, Pause, PiggyBank, Plane, Popcorn, Receipt, Rocket, ShoppingBag, ShoppingCart, Utensils, Wifi, Zap, type LucideIcon } from 'lucide-react'
+import { Video, Bus, CalendarClock, Car, Coins, Folder, GraduationCap, HeartPulse, Home, Landmark, Laptop, Pause, PiggyBank, Plane, Popcorn, Receipt, Rocket, ShoppingBag, ShoppingCart, Utensils, Wifi, Zap, type LucideIcon } from 'lucide-react'
 import type { TipoLanc, TipoMarco } from '../types'
 
 /** cor e ícone de cada tipo de marco (etiquetas coloridas, como nas referências de agenda) */
 export const TIPOS_MARCO: Record<TipoMarco, { nome: string; Icone: LucideIcon; cor: string; tinta: string }> = {
   projeto: { nome: 'Projeto', Icone: Folder, cor: '#14a8dc', tinta: '#ffffff' },
+  reuniao: { nome: 'Reunião', Icone: Video, cor: '#9fd9ee', tinta: '#683c11' },
   lancamento: { nome: 'Lançamento', Icone: Rocket, cor: '#ef5da0', tinta: '#ffffff' },
   viagem: { nome: 'Viagem', Icone: Plane, cor: '#95c11f', tinta: '#2c3a05' },
   pausa: { nome: 'Pausa', Icone: Pause, cor: '#c99aea', tinta: '#3b1d55' },

@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Forma } from '../types'
 import { corDaForma } from '../lib/util'
@@ -37,4 +38,19 @@ export function Titulo({ children, className = '' }: { children: ReactNode; clas
 
 export function Vazio({ children }: { children: ReactNode }) {
   return <p className="rounded-[20px] border-[1.5px] border-dashed border-marrom/20 p-4 text-sm text-marrom/70">{children}</p>
+}
+
+/** folha que sobe de baixo (no computador, janela no centro) */
+export function Folha({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[rgb(40_20_5/.5)] sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) onFechar() }} onKeyDown={(e) => { if (e.key === 'Escape') onFechar() }}>
+      <div role="dialog" aria-modal="true" aria-label={titulo} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-creme p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[28px]">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="truncate text-xl font-extrabold">{titulo}</h2>
+          <button className="btn-mini !px-2" aria-label="Fechar" onClick={onFechar} autoFocus><X size={18} /></button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
 }

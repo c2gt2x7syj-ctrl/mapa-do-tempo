@@ -17,6 +17,7 @@ export const dadosVazios = (): Dados => ({
   metas: { jaGuardado: 0, valores: [5000, 10000, 15000, 20000] },
   caixinhas: [],
   movimentos: [],
+  fontes: [],
 })
 
 /** completa campos que backups e versões antigas não tinham */
@@ -26,6 +27,7 @@ export const migrar = (d: Dados): Dados => ({
   metas: d.metas && Array.isArray(d.metas.valores) ? d.metas : { jaGuardado: 0, valores: [5000, 10000, 15000, 20000] },
   caixinhas: Array.isArray(d.caixinhas) ? d.caixinhas : [],
   movimentos: Array.isArray(d.movimentos) ? d.movimentos : [],
+  fontes: Array.isArray(d.fontes) ? d.fontes : [],
 })
 
 function carregar(): Dados {

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { avisosLigados } from '../lib/useAvisos'
+import { CalendarPlus, MapPin, Pencil, Video } from 'lucide-react'
+import { baixarIcs, googleAgendaUrl, URL_NOVO_MEET } from '../lib/agenda'
+import { NOME_ORIGEM } from '../lib/fontes'
 import { ArrowRight, Bell, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet, X } from 'lucide-react'
 import type { Area, Ciclo, Dados, Forma, Intencao, Marco, Painel as PainelId, TipoMarco } from '../types'
-import { Painel, Simbolo, Titulo, Vazio } from '../components/ui'
+import { Folha, Painel, Simbolo, Titulo, Vazio } from '../components/ui'
 import { linhasDoCiclo } from '../lib/season'
 import { TIPOS_MARCO } from '../lib/catalogo'
 import { brl, dataNoCiclo, DIAS_SEMANA, diaDe, diasNoMes, FORMAS, hoje, iso, MESES, novoId, parseCiclo, primeiroDiaSemana, proximaForma } from '../lib/util'
@@ -29,6 +32,7 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
   const [selecionado, setSelecionado] = useState<string>(hojeIso.startsWith(ciclo) ? hojeIso : dataNoCiclo(ciclo, 1))
   const [vista, setVista] = useState<'grade' | 'lista'>('grade')
   const [formMarco, setFormMarco] = useState(false)
+  const [aberto, setAberto] = useState<string | null>(null)
   const refPrior = useRef<HTMLInputElement>(null)
   const refTituloMarco = useRef<HTMLInputElement>(null)
 
@@ -142,10 +146,13 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
               return (
                 <article key={m.id} className={`relative flex min-h-[150px] flex-col rounded-[20px] p-4 ${m.feito ? 'opacity-55' : ''}`} style={{ background: t.cor, color: t.tinta }}>
                   <span className="mono mb-2 inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgb(255 255 255 / .28)' }}><t.Icone size={12} /> {t.nome}</span>
-                  <h3 className={`pr-8 text-[19px] font-bold leading-tight ${m.feito ? 'line-through' : ''}`}>{m.titulo}</h3>
-                  <p className="mt-1 text-sm opacity-85">{diaDe(m.data)} de {MESES[Number(m.data.slice(5, 7)) - 1]}</p>
+                  <h3 className={`pr-8 text-[19px] font-bold leading-tight ${m.feito ? 'line-through' : ''}`}>
+                    <button className="text-left after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none focus-visible:after:shadow-[var(--ocp-foco)]" onClick={() => setAberto(m.id)}>{m.titulo}</button>
+                  </h3>
+                  <p className="mt-1 text-sm opacity-85">{diaDe(m.data)} de {MESES[Number(m.data.slice(5, 7)) - 1]}{m.hora ? ` · ${m.hora}` : ''}</p>
+                  {(m.link || m.origem) && <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold opacity-90">{m.link && <><Video size={13} /> reunião online</>}{m.link && m.origem ? ' · ' : ''}{m.origem && (dados.fontes.find((f) => f.id === m.origem!.fonteId)?.tipo === 'notion' ? 'do Notion' : 'da agenda')}</p>}
                   {m.impactaCaixa && <p className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold"><Coins size={13} /> mexe no bolso{v > 0 ? ` · ${brl(v)}` : ''}</p>}
-                  <div className="absolute right-1.5 top-1.5 flex flex-col">
+                  <div className="absolute right-1.5 top-1.5 z-10 flex flex-col">
                     <button className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/10" aria-pressed={!!m.feito} aria-label={m.feito ? `Reabrir ${m.titulo}` : `Concluir ${m.titulo}`} onClick={() => alternarFeito(m.id)}><Check size={16} /></button>
                     <button className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/10" aria-label={`Apagar ${m.titulo}`} onClick={() => apagarMarco(m.id)}><Trash2 size={15} /></button>
                   </div>
@@ -154,6 +161,9 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
             })}
           </div>
         )}
+        {aberto && (() => { const m = dados.marcos.find((x) => x.id === aberto); return m ? (
+          <FolhaEvento m={m} dados={dados} onFechar={() => setAberto(null)} onSalvar={(x) => alterar((d) => ({ ...d, marcos: d.marcos.map((y) => (y.id === x.id ? x : y)) }))} onFeito={() => alternarFeito(m.id)} onApagar={() => apagarMarco(m.id)} />
+        ) : null })()}
         {marcosDoMes.some((m) => !m.feito && m.data >= hojeIso) && !avisosLigados() && (
           <button className="btn-mini mt-3" onClick={() => { irPara('conta'); setTimeout(() => document.getElementById('avisos')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120) }}>
             <Bell size={14} /> Me avisar quando estiver chegando
@@ -347,28 +357,38 @@ function NovaPrioridade({ onAdd, restante, inputRef }: { onAdd: (texto: string, 
   )
 }
 
-function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; dataInicial: string | null; onSalvar: (m: Marco) => void; inputRef: React.RefObject<HTMLInputElement> }) {
-  const [titulo, setTitulo] = useState('')
-  const [data, setData] = useState(dataInicial && dataInicial.startsWith(ciclo) ? dataInicial : dataNoCiclo(ciclo, 1))
-  const [tipo, setTipo] = useState<TipoMarco>('projeto')
-  const [caixa, setCaixa] = useState(false)
+function FormMarco({ ciclo, dataInicial, onSalvar, inputRef, inicial }: { ciclo: Ciclo; dataInicial: string | null; onSalvar: (m: Marco) => void; inputRef?: React.RefObject<HTMLInputElement>; inicial?: Marco }) {
+  const [titulo, setTitulo] = useState(inicial?.titulo ?? '')
+  const [data, setData] = useState(inicial?.data ?? (dataInicial && dataInicial.startsWith(ciclo) ? dataInicial : dataNoCiclo(ciclo, 1)))
+  const [tipo, setTipo] = useState<TipoMarco>(inicial?.tipo ?? 'projeto')
+  const [caixa, setCaixa] = useState(inicial?.impactaCaixa ?? false)
+  const [hora, setHora] = useState(inicial?.hora ?? '')
+  const [horaFim, setHoraFim] = useState(inicial?.horaFim ?? '')
+  const [link, setLink] = useState(inicial?.link ?? '')
+  const [local, setLocal] = useState(inicial?.local ?? '')
+  const [notas, setNotas] = useState(inicial?.notas ?? '')
+  const [mais, setMais] = useState(!!(inicial?.hora || inicial?.link || inicial?.local || inicial?.notas))
   const [msg, setMsg] = useState('')
   return (
     <form className="cartao mb-4 space-y-4" onSubmit={(e) => {
       e.preventDefault()
       if (!titulo.trim()) return setMsg('Dê um nome ao evento.')
       if (!data) return setMsg('Escolha a data.')
-      onSalvar({ id: novoId(), titulo: titulo.trim(), data, tipo, impactaCaixa: caixa })
+      if (link.trim() && !/^https:\/\//.test(link.trim())) return setMsg('O link da reunião precisa começar com https://')
+      if (horaFim && !hora) return setMsg('Coloque a hora de início também.')
+      onSalvar({ ...(inicial ?? {}), id: inicial?.id ?? novoId(), titulo: titulo.trim(), data, tipo, impactaCaixa: caixa,
+        hora: hora || undefined, horaFim: hora && horaFim && horaFim > hora ? horaFim : undefined,
+        link: link.trim() || undefined, local: local.trim() || undefined, notas: notas.trim() || undefined })
     }}>
       <div>
         <label className="rotulo" htmlFor="m-tit">Nome</label>
-        <input id="m-tit" ref={inputRef} className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Entrega, DAS do MEI, viagem…" maxLength={80} />
+        <input id="m-tit" ref={inputRef} className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Entrega, reunião com cliente, DAS do MEI…" maxLength={80} />
       </div>
       <div>
         <span className="rotulo">Tipo</span>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo do evento">
           {(Object.keys(TIPOS_MARCO) as TipoMarco[]).map((k) => { const t = TIPOS_MARCO[k]; const on = tipo === k; return (
-            <button type="button" key={k} role="radio" aria-checked={on} onClick={() => { setTipo(k); setCaixa(MEXE_NO_CAIXA.includes(k)) }}
+            <button type="button" key={k} role="radio" aria-checked={on} onClick={() => { setTipo(k); setCaixa(MEXE_NO_CAIXA.includes(k)); if (k === 'reuniao') setMais(true) }}
               className="filtro" style={on ? { background: t.cor, color: t.tinta, borderColor: t.cor } : undefined}>
               <t.Icone size={15} /> {t.nome}
             </button>
@@ -379,19 +399,86 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
         <label className="rotulo" htmlFor="m-data">Data</label>
         <input id="m-data" type="date" className="campo" value={data} onChange={(e) => setData(e.target.value)} />
       </div>
+      {!mais ? (
+        <button type="button" className="btn-mini" onClick={() => setMais(true)}><Plus size={14} /> Hora, link da reunião, local</button>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0"><label className="rotulo" htmlFor="m-hora">Começa</label><input id="m-hora" type="time" className="campo" value={hora} onChange={(e) => setHora(e.target.value)} /></div>
+            <div className="min-w-0"><label className="rotulo" htmlFor="m-fim">Termina</label><input id="m-fim" type="time" className="campo" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} /></div>
+          </div>
+          <div>
+            <label className="rotulo" htmlFor="m-link">Link da reunião (online)</label>
+            <input id="m-link" type="url" inputMode="url" className="campo" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://meet.google.com/… ou https://zoom.us/…" />
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <a href={URL_NOVO_MEET} target="_blank" rel="noreferrer" className="btn-mini"><Video size={14} /> Criar sala no Google Meet</a>
+              <span className="text-xs text-marrom/65">Abre o Meet numa aba nova: copie o link de lá e cole aqui.</span>
+            </div>
+          </div>
+          <div>
+            <label className="rotulo" htmlFor="m-local">Local (presencial)</label>
+            <input id="m-local" className="campo" value={local} onChange={(e) => setLocal(e.target.value)} placeholder="Endereço ou nome do lugar" maxLength={160} />
+          </div>
+          <div>
+            <label className="rotulo" htmlFor="m-notas">Notas</label>
+            <textarea id="m-notas" className="campo min-h-[72px] py-3" value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Pauta, materiais, o que levar…" maxLength={600} />
+          </div>
+        </>
+      )}
       <label className="flex items-center gap-3 rounded-[14px] bg-white p-3 text-sm">
         <input type="checkbox" className="h-5 w-5 accent-laranja" checked={caixa} onChange={(e) => setCaixa(e.target.checked)} />
         Mexe no bolso (entra ou sai dinheiro por causa dele)
       </label>
       {msg && <p className="text-sm text-laranja" role="alert">{msg}</p>}
-      <button className="btn btn-largo" type="submit">Salvar evento</button>
+      <button className="btn btn-largo" type="submit">{inicial ? 'Salvar mudanças' : 'Salvar evento'}</button>
     </form>
+  )
+}
+
+/** detalhes do evento: entrar na reunião, levar pra agenda, editar */
+function FolhaEvento({ m, dados, onFechar, onSalvar, onFeito, onApagar }: { m: Marco; dados: Dados; onFechar: () => void; onSalvar: (m: Marco) => void; onFeito: () => void; onApagar: () => void }) {
+  const [editando, setEditando] = useState(false)
+  const t = TIPOS_MARCO[m.tipo]
+  const fonte = m.origem ? dados.fontes.find((f) => f.id === m.origem!.fonteId) : undefined
+  const quando = `${DIA_LONGO[dataDe(m.data).getDay()]}, ${diaDe(m.data)} de ${MESES[Number(m.data.slice(5, 7)) - 1]}${m.hora ? ` · ${m.hora}${m.horaFim ? `–${m.horaFim}` : ''}` : ''}`
+  return (
+    <Folha titulo={editando ? 'Editar evento' : m.titulo} onFechar={onFechar}>
+      {editando ? (
+        <FormMarco ciclo={m.data.slice(0, 7)} dataInicial={m.data} inicial={m} onSalvar={(x) => { onSalvar(x); setEditando(false) }} />
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mono inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px]" style={{ background: t.cor, color: t.tinta }}><t.Icone size={12} /> {t.nome}</span>
+            {m.feito && <span className="etiqueta">feito</span>}
+          </div>
+          <p className="text-[17px] font-semibold first-letter:uppercase">{quando}</p>
+          {m.link && <a className="btn btn-largo" href={m.link} target="_blank" rel="noreferrer"><Video size={18} /> Entrar na reunião</a>}
+          {m.local && <a className="link block text-sm" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.local)}`} target="_blank" rel="noreferrer"><MapPin size={14} className="mr-1 inline" />{m.local}</a>}
+          {m.notas && <p className="whitespace-pre-wrap text-sm text-marrom/80">{m.notas}</p>}
+          {m.origem && (
+            <p className="rounded-[14px] bg-cinza p-3 text-sm">Vem {NOME_ORIGEM(fonte)}. Mudou lá, muda aqui sozinho.{m.origem.url && <> <a className="link" href={m.origem.url} target="_blank" rel="noreferrer">Abrir lá</a></>}</p>
+          )}
+          <div>
+            <span className="rotulo">Levar pra minha agenda</span>
+            <div className="flex flex-wrap gap-2">
+              <a className="btn-claro" href={googleAgendaUrl(m)} target="_blank" rel="noreferrer"><CalendarPlus size={16} /> Google Agenda</a>
+              <button className="btn-claro" onClick={() => baixarIcs(m)}><CalendarPlus size={16} /> Apple / Outlook (.ics)</button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 border-t border-marrom/10 pt-4">
+            <button className="btn-mini" onClick={onFeito}><Check size={14} /> {m.feito ? 'Reabrir' : 'Concluir'}</button>
+            {!m.origem && <button className="btn-mini" onClick={() => setEditando(true)}><Pencil size={14} /> Editar</button>}
+            <button className="btn-mini" onClick={() => { onApagar(); onFechar() }}><Trash2 size={14} /> Apagar</button>
+          </div>
+        </div>
+      )}
+    </Folha>
   )
 }
 
 function Comecar({ onMarco, onPrior, onCaixa }: { onMarco: () => void; onPrior: () => void; onCaixa: () => void }) {
   const passos = [
-    { n: '1', t: 'Marque o que tem data', d: 'Entrega, boleto, viagem. Só o que tem dia.', b: 'Marco', f: onMarco },
+    { n: '1', t: 'Marque o que tem data', d: 'Entrega, boleto, viagem. Só o que tem dia.', b: 'Evento', f: onMarco },
     { n: '2', t: 'Escolha até três prioridades', d: 'O resto pode esperar. De verdade.', b: 'Escolher', f: onPrior },
     { n: '3', t: 'Anote o que entra e o que sai', d: 'O saldo livre se faz sozinho.', b: 'Caixa', f: onCaixa },
   ]
