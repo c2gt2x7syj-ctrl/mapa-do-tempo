@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Ciclo } from '../types'
 import { estacaoDoMes } from '../lib/season'
@@ -20,7 +21,7 @@ const FRASES = [
   'Encosta, respira e guarda o que valeu.',
 ]
 
-export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void }) {
+export function Cabecalho({ ciclo, setCiclo, conta }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void; conta?: ReactNode }) {
   const { ano, mes } = parseCiclo(ciclo)
   const est = estacaoDoMes(mes)
   const pal = paletaDoMes(mes)
@@ -32,7 +33,7 @@ export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Cic
         style={{ background: `radial-gradient(70% 55% at 100% 100%, ${pal.forte} 0%, transparent 70%), linear-gradient(165deg, var(--mes-a) 0%, var(--mes-b) 52%, var(--mes-c) 100%)`, transition: 'background .6s' }}>
         <div className="flex items-center justify-between">
           <span className="rounded-[10px] bg-white px-2.5 py-1 text-[13px] font-bold text-marrom">OCP Mapa do Tempo</span>
-          <span className="etiqueta">{est.nome} · {pal.nome}</span>
+          <span className="flex items-center gap-2"><span className="etiqueta">{est.nome} · {pal.nome}</span>{conta}</span>
         </div>
 
         <h1 className="mt-14 text-[clamp(2.3rem,10vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-marrom">

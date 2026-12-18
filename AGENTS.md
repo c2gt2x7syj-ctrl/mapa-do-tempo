@@ -18,7 +18,13 @@ Web app de planner de ciclos + caixa leve + educativo gratuito. MVP sem backend:
 
 ## Regras de produto (não quebrar)
 - Nada de checkout, login obrigatório, preço ou banner de venda no app. `acesso: 'pago'` existe só na arquitetura de dados e **não aparece na interface**.
-- Dados só no navegador. Ao mudar o formato de `Dados`, suba `versao` e escreva migração em `store.ts`; nunca apague os dados do usuário em silêncio.
+- Dados ficam no navegador (`localStorage`) e, se a pessoa entrar, também na conta Ocupretar. Login é opcional. Ao mudar o formato de `Dados`, suba `versao` e escreva migração em `store.ts`; nunca apague os dados do usuário em silêncio.
+
+## Conta e banco
+- Conta Ocupretar = mesma do Adesivos (tabela `public.ocupretar_users` no Supabase do Adesivos, projeto `mijpmknmarazjaiysmnc`, senhas em bcrypt). O Mapa **não altera** nada do Adesivos.
+- Objetos do Mapa: `supabase/mapa_auth.sql` (tabelas `mapa_dados`, `mapa_sessoes`, `mapa_tentativas`, RLS ligado sem políticas; acesso só pelas funções `mapa_entrar`, `mapa_carregar`, `mapa_salvar`, `mapa_sair`). Mudou o SQL? Rode no SQL Editor do Supabase e commite o arquivo.
+- Front: `src/lib/conta.ts` (chamadas e junção dos dados) e `src/lib/useConta.ts` (sincroniza 1,2 s após cada edição). Só a chave publicável vai no código; nunca coloque chave secreta no front.
+- Criar conta e trocar senha acontecem no Adesivos Ocupretar.
 - Valores em reais com 2 casas, sempre via `lerValor` (aceita `1.250,50`, `1250,5`, `1250.5`) e `brl`.
 - Máximo de 3 prioridades por ciclo.
 - Status: entrada `previsto`/`recebido`; saídas e reservas `previsto`/`pago`. "Realizado" = não está `previsto`.
@@ -62,5 +68,5 @@ Cada mês tem paleta própria em `src/lib/meses.ts`, montada com as cores do cal
 
 ## Publicação
 - Repositório: github.com/c2gt2x7syj-ctrl/mapa-do-tempo (branch `main`)
-- Vercel: projeto `mapa-do-tempo` (conta c2gt2x7syj-ctrl's projects), endereço https://mapa-do-tempo-taupe.vercel.app
+- Vercel: projeto `mapa-do-tempo` (conta c2gt2x7syj-ctrl's projects), endereço https://mapa.ocupretar.com.br (também https://mapa-do-tempo-taupe.vercel.app)
 - Todo push na `main` publica sozinho. Rode `npm test` e `npm run build` antes de enviar.

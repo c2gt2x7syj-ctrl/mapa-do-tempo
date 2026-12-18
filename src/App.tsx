@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CalendarDays, Download, GraduationCap, Lightbulb, Minus, Plus, Upload, Wallet, X, CalendarPlus } from 'lucide-react'
+import { CalendarDays, Cloud, CloudOff, Download, GraduationCap, Lightbulb, LogOut, Minus, Plus, Upload, Wallet, X, CalendarPlus } from 'lucide-react'
+import { useConta, type EstadoSync } from './lib/useConta'
+import { URL_CRIAR_CONTA } from './lib/conta'
 import type { Area, Ciclo, Intencao, Painel } from './types'
 import { Cabecalho } from './components/Cabecalho'
 import Tempo from './areas/Tempo'
@@ -23,6 +25,8 @@ function areaDoHash(): Area {
 
 export default function App() {
   const { dados, alterar, substituir, erroSalvar } = useDados()
+  const { sessao, estado, fazerLogin, fazerLogout } = useConta(dados, substituir)
+  const [entrando, setEntrando] = useState(false)
   const [area, setArea] = useState<Area>(areaDoHash())
   const [ciclo, setCiclo] = useState<Ciclo>(cicloAtual())
   const [intencao, setIntencao] = useState<Intencao>({ area: 'tempo', n: 0 })
@@ -59,7 +63,11 @@ export default function App() {
   return (
     <div className="fundo-mes min-h-screen" style={varsDoMes(parseCiclo(ciclo).mes) as React.CSSProperties}>
     <div className="mx-auto max-w-3xl px-3 pb-32 pt-3">
-      <Cabecalho ciclo={ciclo} setCiclo={setCiclo} />
+      <Cabecalho ciclo={ciclo} setCiclo={setCiclo} conta={
+        sessao
+          ? <button onClick={() => document.getElementById('sua-conta')?.scrollIntoView({ behavior: 'smooth' })} className="grid h-9 w-9 place-items-center rounded-full bg-white text-[15px] font-bold text-marrom" aria-label={`Conta de ${sessao.nome ?? sessao.email}`}>{(sessao.nome ?? sessao.email).slice(0, 1).toUpperCase()}</button>
+          : <button onClick={() => setEntrando(true)} className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-marrom">Entrar</button>
+      } />
 
       <main className="mt-8">
         {area === 'tempo' && <Tempo dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} irPara={irPara} />}
@@ -69,8 +77,23 @@ export default function App() {
 
       <footer className="mt-14 space-y-2">
         {erroSalvar && <p className="rounded-[18px] bg-laranja/15 p-3 text-sm font-semibold text-laranja" role="alert">Não consegui salvar neste navegador (armazenamento cheio ou bloqueado). Baixe o backup agora.</p>}
-        <Bloco titulo="Seus dados">
-          <p className="mb-3 text-sm text-marrom/75">Tudo fica só neste navegador: sem conta, sem servidor. Baixe um backup de vez em quando; o mesmo arquivo leva tudo pra outro aparelho.</p>
+        <Bloco titulo="Sua conta" id="sua-conta" abertoInicial={!!sessao}>
+          {sessao ? (
+            <div className="space-y-3">
+              <p className="text-sm text-marrom/80">Conectado como <b className="text-marrom">{sessao.nome ?? sessao.email}</b>{sessao.nome ? ` (${sessao.email})` : ''}. É a mesma conta do Adesivos Ocupretar.</p>
+              <StatusSync estado={estado} />
+              <button className="btn-claro" onClick={fazerLogout}><LogOut size={16} /> Sair</button>
+              <p className="text-xs text-marrom/60">Ao sair, os dados continuam neste aparelho e na conta.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm text-marrom/80">Entre com sua conta Ocupretar (a mesma do Adesivos) pra ter seus dados em qualquer aparelho. Sem conta, tudo continua funcionando só neste navegador.</p>
+              <button className="btn" onClick={() => setEntrando(true)}>Entrar</button>
+            </div>
+          )}
+        </Bloco>
+        <Bloco titulo="Backup">
+          <p className="mb-3 text-sm text-marrom/75">Uma cópia dos seus dados em arquivo. Serve pra guardar ou levar pra outro aparelho sem usar a conta.</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-claro" onClick={() => { exportarJson(dados); setMsgBackup('Backup baixado.') }}><Download size={16} /> Exportar backup</button>
             <button className="btn-claro" onClick={() => refArquivo.current?.click()}><Upload size={16} /> Importar backup</button>
@@ -94,6 +117,8 @@ export default function App() {
         </button>
         {ABAS.slice(2).map((a) => <BotaoArea key={a.id} {...a} ativo={area === a.id} onClick={() => irPara(a.id)} />)}
       </nav>
+
+      {entrando && <Entrar onFechar={() => setEntrando(false)} onEntrar={async (e, p) => { await fazerLogin(e, p); setEntrando(false) }} />}
 
       {captura && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgb(40_20_5/.5)]" onClick={(e) => { if (e.target === e.currentTarget) setCaptura(false) }} onKeyDown={(e) => { if (e.key === 'Escape') setCaptura(false) }}>
@@ -123,10 +148,10 @@ export default function App() {
 }
 
 /** bloco que abre e fecha, com + e − */
-function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  const [aberto, setAberto] = useState(false)
+function Bloco({ titulo, children, id, abertoInicial = false }: { titulo: string; children: React.ReactNode; id?: string; abertoInicial?: boolean }) {
+  const [aberto, setAberto] = useState(abertoInicial)
   return (
-    <section className="rounded-[20px] bg-cinza">
+    <section id={id} className="scroll-mt-4 rounded-[20px] bg-cinza">
       <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="flex w-full items-center justify-between rounded-[20px] px-5 py-4 text-left text-[17px] font-bold focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         {titulo}
         <span className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-marrom">{aberto ? <Minus size={16} /> : <Plus size={16} />}</span>
@@ -142,5 +167,49 @@ function BotaoArea({ nome, Icone, ativo, onClick }: { nome: string; Icone: typeo
       className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full shadow-[var(--ocp-sombra-flutua)] transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${ativo ? 'mes-cheio ring-[3px] ring-white' : 'bg-marrom/55 text-creme backdrop-blur'}`}>
       <Icone size={20} />
     </button>
+  )
+}
+
+function StatusSync({ estado }: { estado: EstadoSync }) {
+  const t: Record<EstadoSync, string> = { fora: '', carregando: 'Buscando seus dados…', salvando: 'Salvando…', salvo: 'Tudo salvo na conta', 'sem-rede': 'Sem conexão agora. Salva neste aparelho e sobe quando a rede voltar.' }
+  return <p className="inline-flex items-center gap-1.5 text-sm font-semibold" role="status">{estado === 'sem-rede' ? <CloudOff size={16} /> : <Cloud size={16} />} {t[estado]}</p>
+}
+
+function Entrar({ onFechar, onEntrar }: { onFechar: () => void; onEntrar: (email: string, senha: string) => Promise<void> }) {
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [msg, setMsg] = useState('')
+  const [indo, setIndo] = useState(false)
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgb(40_20_5/.5)] sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) onFechar() }} onKeyDown={(e) => { if (e.key === 'Escape') onFechar() }}>
+      <form role="dialog" aria-modal="true" aria-label="Entrar" className="w-full max-w-md space-y-4 rounded-t-[28px] bg-creme p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[28px]"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!email.trim() || !senha) return setMsg('Preenche e-mail e senha.')
+          setIndo(true); setMsg('')
+          try { await onEntrar(email.trim(), senha) } catch (err) { setMsg(err instanceof Error ? err.message : 'Não deu pra entrar agora.') } finally { setIndo(false) }
+        }}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold">Entrar</h2>
+          <button type="button" className="btn-mini !px-2" aria-label="Fechar" onClick={onFechar}><X size={18} /></button>
+        </div>
+        <p className="text-sm text-marrom/75">Use a mesma conta do Adesivos Ocupretar. O que você já anotou aqui vai junto pra conta.</p>
+        <div>
+          <label className="rotulo" htmlFor="e-email">E-mail</label>
+          <input id="e-email" className="campo" type="email" autoComplete="email" inputMode="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+        </div>
+        <div>
+          <label className="rotulo" htmlFor="e-senha">Senha</label>
+          <input id="e-senha" className="campo" type="password" autoComplete="current-password" placeholder="Sua senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        </div>
+        {msg && <p className="text-sm font-semibold text-laranja" role="alert">{msg}</p>}
+        <button className="btn btn-largo" type="submit" disabled={indo}>{indo ? 'Entrando…' : 'Entrar'}</button>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <a className="link" href={URL_CRIAR_CONTA} target="_blank" rel="noreferrer">Criar conta</a>
+          <a className="link" href={URL_CRIAR_CONTA} target="_blank" rel="noreferrer">Esqueci minha senha</a>
+        </div>
+        <p className="text-xs text-marrom/60">A conta Ocupretar é criada no Adesivos Ocupretar e vale pros dois apps.</p>
+      </form>
+    </div>
   )
 }
