@@ -1,5 +1,5 @@
 export type Forma = 'circulo' | 'losango' | 'quadrado'
-export type Area = 'tempo' | 'caixa' | 'educativo'
+export type Area = 'tempo' | 'caixa' | 'educativo' | 'conta'
 
 /** ciclo = mês no formato YYYY-MM */
 export type Ciclo = string

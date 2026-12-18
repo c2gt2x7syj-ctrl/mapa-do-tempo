@@ -14,7 +14,7 @@ interface Props {
   irPara: (area: Area, painel?: PainelId) => void
 }
 
-const NOMES_AREA: Record<Area, string> = { tempo: 'Tempo', caixa: 'Caixa', educativo: 'Educativo' }
+const NOMES_AREA: Record<Area, string> = { tempo: 'Tempo', caixa: 'Caixa', educativo: 'Educativo', conta: 'Conta' }
 
 export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
   const [aberto, setAberto] = useState<string | null>(null)

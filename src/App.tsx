@@ -17,7 +17,7 @@ const ABAS: { id: Area; nome: string; Icone: typeof Wallet }[] = [
   { id: 'educativo', nome: 'Educativo', Icone: GraduationCap },
 ]
 
-const AREAS: Area[] = ['tempo', 'caixa', 'educativo']
+const AREAS: Area[] = ['tempo', 'caixa', 'educativo', 'conta']
 function areaDoHash(): Area {
   const a = window.location.hash.replace('#/', '') as Area
   return AREAS.includes(a) ? a : 'tempo'
@@ -62,22 +62,18 @@ export default function App() {
 
   return (
     <div className="fundo-mes min-h-screen" style={varsDoMes(parseCiclo(ciclo).mes) as React.CSSProperties}>
-    <div className="mx-auto max-w-3xl px-3 pb-32 pt-3 lg:max-w-6xl lg:px-8 lg:pt-6">
-      <Cabecalho ciclo={ciclo} setCiclo={setCiclo} conta={
-        sessao
-          ? <button onClick={() => document.getElementById('sua-conta')?.scrollIntoView({ behavior: 'smooth' })} className="grid h-9 w-9 place-items-center rounded-full bg-white text-[15px] font-bold text-marrom" aria-label={`Conta de ${sessao.nome ?? sessao.email}`}>{(sessao.nome ?? sessao.email).slice(0, 1).toUpperCase()}</button>
-          : <button onClick={() => setEntrando(true)} className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-marrom">Entrar</button>
-      } />
+    <div className="mx-auto max-w-3xl px-3 pb-32 pt-3 lg:max-w-6xl lg:pb-12 lg:pl-32 lg:pr-8 lg:pt-6">
+      <Cabecalho ciclo={ciclo} setCiclo={setCiclo} />
 
       <main className="mt-8">
         {area === 'tempo' && <Tempo dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} irPara={irPara} />}
         {area === 'caixa' && <Caixa dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} />}
         {area === 'educativo' && <Educativo dados={dados} alterar={alterar} ciclo={ciclo} irPara={irPara} />}
-      </main>
-
-      <footer className="mt-14 space-y-2">
+        {area === 'conta' && (
+        <section aria-labelledby="t-conta" className="mx-auto max-w-2xl space-y-2">
+          <h2 id="t-conta" className="titulo mb-3">Conta e ajustes</h2>
         {erroSalvar && <p className="rounded-[18px] bg-laranja/15 p-3 text-sm font-semibold text-laranja" role="alert">Não consegui salvar neste navegador (armazenamento cheio ou bloqueado). Baixe o backup agora.</p>}
-        <Bloco titulo="Sua conta" id="sua-conta" abertoInicial={!!sessao}>
+        <Bloco titulo="Sua conta" id="sua-conta" abertoInicial>
           {sessao ? (
             <div className="space-y-3">
               <p className="text-sm text-marrom/80">Conectado como <b className="text-marrom">{sessao.nome ?? sessao.email}</b>{sessao.nome ? ` (${sessao.email})` : ''}. É a mesma conta do Adesivos Ocupretar.</p>
@@ -104,22 +100,25 @@ export default function App() {
         <Bloco titulo="Sobre o Mapa do Tempo">
           <p className="text-sm text-marrom/75">O calendário da Ocupretar pra organizar sem se cobrar: tempo, dinheiro e um educativo gratuito. Mesma família do Adesivos Ocupretar e do Radar Clip.</p>
         </Bloco>
-        <p className="pt-4 font-display text-3xl uppercase text-marrom/80">ocupretar</p>
-      </footer>
+        </section>
+        )}
+      </main>
+
+
 
       {/* menu no formato do Adesivos: barra creme brilhante, ícones em contorno, botão central lima e avatar na ponta */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Áreas">
-        <div className="flex h-[76px] w-full max-w-md items-center justify-between rounded-full border-2 border-white px-4 shadow-[0_18px_40px_-16px_rgb(84_20_44/.45)]"
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:inset-y-0 lg:left-0 lg:right-auto lg:items-center lg:px-5 lg:pb-0" aria-label="Áreas">
+        <div className="flex h-[76px] w-full max-w-md items-center justify-between rounded-full border-2 border-white px-4 shadow-[0_18px_40px_-16px_rgb(84_20_44/.45)] lg:h-auto lg:w-[84px] lg:flex-col lg:gap-5 lg:px-0 lg:py-6"
           style={{ background: 'radial-gradient(120% 140% at 50% 0%, #ffffff 0%, #f6f2e6 55%, #ece6d6 100%)' }}>
           <BotaoArea {...ABAS[0]} ativo={area === 'tempo'} onClick={() => irPara('tempo')} />
           <BotaoArea {...ABAS[1]} ativo={area === 'caixa'} onClick={() => irPara('caixa')} />
-          <button onClick={() => setCaptura(true)} aria-label="Anotar" className="grid h-[64px] w-[64px] place-items-center rounded-full border-4 border-white bg-lima text-marrom shadow-[0_8px_20px_-8px_rgb(120_150_0/.8)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+          <button onClick={() => setCaptura(true)} aria-label="Anotar" className="grid h-[64px] w-[64px] place-items-center rounded-full border-4 border-white bg-rosinha text-marrom shadow-[0_8px_20px_-8px_rgb(255_110_180/.8)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
             <Plus size={28} strokeWidth={2.4} />
           </button>
           <BotaoArea {...ABAS[2]} ativo={area === 'educativo'} onClick={() => irPara('educativo')} />
-          <button onClick={() => sessao ? (document.getElementById('sua-conta')?.scrollIntoView({ behavior: 'smooth' })) : setEntrando(true)} aria-label={sessao ? `Sua conta: ${sessao.nome ?? sessao.email}` : 'Entrar'}
+          <button onClick={() => irPara('conta')} aria-label={sessao ? `Conta e ajustes: ${sessao.nome ?? sessao.email}` : 'Conta e ajustes'} aria-current={area === 'conta' ? 'page' : undefined}
             className="grid h-12 w-12 place-items-center rounded-full border-2 border-marrom text-[16px] font-bold text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
-            style={{ background: sessao ? 'var(--mes-suave)' : 'transparent' }}>
+            style={{ background: sessao || area === 'conta' ? 'var(--mes-suave)' : 'transparent' }}>
             {sessao ? (sessao.nome ?? sessao.email).slice(0, 1).toUpperCase() : <User size={20} />}
           </button>
         </div>

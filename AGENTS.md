@@ -54,7 +54,8 @@ Fonte: PDF "OCP Adesivos · redesenho" (dez/2026). Vale para todos os produtos O
 - Espaço em passos de 4 (8, 12, 16, 20, 24). Toque mínimo de 44 px.
 - Uma cor de destaque por bloco, nunca três. Sem caixas dentro de caixas: separar com espaço ou linha.
 - Sombra só no que flutua (menu, mapa). Degradê só no topo (abertura) e na pílula de criar do menu.
-- Menu (igual ao Adesivos atual): uma barra creme brilhante e flutuante, ícones em contorno marrom/vinho, botão central redondo lima com borda branca ("+ Anotar" aqui) e avatar da conta na ponta direita.
+- Menu (igual ao Adesivos atual): uma barra creme brilhante e flutuante, ícones em contorno marrom/vinho, botão central redondo (no Mapa, rosa `#ff8cc5`; no Adesivos, lima) com borda branca e avatar da conta na ponta. No celular fica embaixo; no computador (`lg:`) vira barra lateral vertical à esquerda.
+- "Conta e ajustes" é uma área própria (`#/conta`), aberta pelo avatar do menu: Sua conta, Backup e Sobre. Não repetir esses blocos no fim das outras telas.
 
 ## Cor de cada mês
 Cada mês tem paleta própria em `src/lib/meses.ts`, montada com as cores do calendário e coerente com a estação. Ela pinta: degradê da abertura (`--mes-a/b/c`), brilho do fundo, dia escolhido, semana, filtro ativo, aba ativa (`--mes-suave`), saldo livre, destaque do Educativo, "Comece por aqui", botão da área ativa no menu e os 12 meses do ano. Use `.mes-cheio` ou `var(--mes-forte)`; não fixe cor nesses lugares. Ação (ciano), etiqueta (lima) e as cores por tipo de marco não mudam com o mês.
