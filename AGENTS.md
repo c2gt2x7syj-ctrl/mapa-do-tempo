@@ -59,3 +59,8 @@ Cada mês tem paleta própria em `src/lib/meses.ts`, montada com as cores do cal
 - Caixa: resumo em blocos, contador do próximo vencimento em fonte de pontos (Doto), teto como anel por categoria, campo rápido "Quanto saiu?" que abre o resto do formulário.
 - Educativo: trilhas em pílulas, guia em destaque escuro com degradê e seta verde-limão, abas grandes com contagem, guias em pílulas com legenda mono (IBM Plex Mono, classe `.mono`).
 - Pílula "Anotar +" no centro do menu abre a captura rápida (gasto, marco, ideia).
+
+## Publicação
+- Repositório: github.com/c2gt2x7syj-ctrl/mapa-do-tempo (branch `main`)
+- Vercel: projeto `mapa-do-tempo` (conta c2gt2x7syj-ctrl's projects), endereço https://mapa-do-tempo-taupe.vercel.app
+- Todo push na `main` publica sozinho. Rode `npm test` e `npm run build` antes de enviar.
