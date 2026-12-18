@@ -4,20 +4,20 @@ import { estacaoDoMes } from '../lib/season'
 import { PALETAS, paletaDoMes } from '../lib/meses'
 import { moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
 
-/** frase de abertura de cada mês: curta, com respiro e um pé no bolso */
+/** frase de abertura de cada mês: movimento sem pressão (verbo pra frente, nada de prazo, cobrança ou conta) */
 const FRASES = [
-  'Página em branco. Sem pressa de encher.',
-  'O Carnaval passa. A fatura chega.',
-  'Agora sim: o ano começou.',
-  'Colhe o que deu. Anota o que falta.',
-  'Nem toda pressa é sua.',
-  'Pula a fogueira, não o boleto.',
-  'Metade do ano. Respira antes da outra.',
-  'Mês comprido pede passo curto.',
-  'Primeiro broto. Rega e espera.',
-  'Florescer dá trabalho. E vale.',
-  'Ainda dá tempo. Só não dá pra tudo.',
-  'Fecha o ano antes que ele te feche.',
+  'Um passo por vez já é caminho.',
+  'Dança no seu ritmo. O ano acompanha.',
+  'O ano pega embalo. Vai junto, sem correr.',
+  'Colhe o que veio. Planta o que vem.',
+  'Devagar também chega.',
+  'Aquece por dentro e segue.',
+  'Meio do caminho. Bom lugar pra olhar a vista.',
+  'Raiz firme, passo tranquilo.',
+  'O que você regou começa a aparecer.',
+  'Cada coisa floresce no seu tempo.',
+  'Segue leve. O que importa já tá no mapa.',
+  'Olha o quanto você andou.',
 ]
 
 export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void }) {

@@ -33,7 +33,7 @@ Web app de planner de ciclos + caixa leve + educativo gratuito. MVP sem backend:
 - Acessibilidade: alvos de toque de 44 px, foco visível, `aria-label` nos botões só com ícone, respeitar `prefers-reduced-motion`
 
 ## Tom dos textos
-Português do Brasil, direto, sem tom de coach e sem jargão corporativo. Guias do Educativo: leitura objetiva, um critério de decisão e um botão de ação que leva a um painel do app.
+Português do Brasil, direto, sem tom de coach e sem jargão corporativo. Frases que trazem movimento sem criar ansiedade: verbo pra frente, convite e não cobrança; nada de prazo, culpa, "antes que", "ainda dá tempo" ou conta a pagar nas frases de abertura. Guias do Educativo: leitura objetiva, um critério de decisão e um botão de ação que leva a um painel do app.
 
 ## Revezamento Claude e Codex
 Commits pequenos, uma ideia por commit, mensagem em português. Antes de começar, `git pull`. Não reescreva arquivos inteiros sem necessidade: mudanças cirúrgicas.
