@@ -16,6 +16,9 @@ body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font
   --ocp-sombra-flutua: 0 16px 36px -14px rgb(84 20 44 / .45);
 }
 @layer components {
+  .manuscrito { font-family: Caveat, 'Patrick Hand', cursive; font-weight: 500; letter-spacing: .005em; }
+  /* folha pontilhada: pontos lavanda a cada 16 px, como o caderno do calendário */
+  .folha { background-color: #ffffff; background-image: radial-gradient(circle at 1.5px 1.5px, rgb(201 154 234 / .55) 1.3px, transparent 1.6px); background-size: 16px 16px; background-position: 12px 10px; }
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
   .pontos { font-family: Doto, 'IBM Plex Mono', monospace; font-weight: 900; }
   .titulo { @apply text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-marrom; }

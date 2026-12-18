@@ -307,24 +307,25 @@ function Ideias({ dados, alterar, refIdeia }: { dados: Dados; alterar: (fn: (d: 
   return (
     <section aria-labelledby="t-ideias">
       <Titulo className="mb-3"><span id="t-ideias">Espaço de ideias</span></Titulo>
-      <div className="cartao">
-        <form className="flex items-end gap-2 rounded-[18px] bg-white p-2" onSubmit={(e) => { e.preventDefault(); salvar() }}>
+      {/* folha pontilhada, como as páginas "Espaço de ideias" do calendário impresso */}
+      <div className="folha rounded-[20px] px-5 pb-6 pt-4">
+        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); salvar() }}>
           <label htmlFor="nova-ideia" className="sr-only">Nova ideia</label>
-          <textarea id="nova-ideia" ref={refIdeia} rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }} placeholder="Solta a ideia…" maxLength={400} className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] outline-none placeholder:text-marrom/40" />
-          <button type="submit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-marrom text-creme disabled:opacity-30" disabled={!texto.trim()} aria-label="Salvar ideia"><ArrowRight size={18} /></button>
+          <textarea id="nova-ideia" ref={refIdeia} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }}
+            placeholder="Solta a ideia…" maxLength={400}
+            className="manuscrito max-h-64 min-h-[64px] flex-1 resize-none border-b-2 border-dashed border-marrom/25 bg-transparent text-[24px] leading-[32px] outline-none placeholder:text-marrom/35 focus:border-[var(--mes-forte)]" />
+          <button type="submit" className="mb-1 grid h-11 w-11 shrink-0 place-items-center rounded-full mes-cheio transition disabled:opacity-25" disabled={!texto.trim()} aria-label="Guardar ideia"><ArrowRight size={18} /></button>
         </form>
         {ideias.length === 0 ? (
-          <p className="px-1 pt-4 text-sm text-marrom/65">Joga aqui o que tá rodando na cabeça. Decidir fica pra depois.</p>
+          <p className="manuscrito pt-4 text-[22px] leading-[32px] text-marrom/55">Joga aqui o que tá rodando na cabeça. Decidir fica pra depois.</p>
         ) : (
-          <ol className="relative mt-4 space-y-4 pl-2">
-            <span className="absolute bottom-2 left-[30px] top-2 border-l border-dashed border-marrom/25" aria-hidden="true" />
+          <ol className="pt-5">
             {ideias.map((i) => (
-              <li key={i.id} className="relative">
-                <span className="mono relative z-10 inline-block rounded-full border border-dashed border-marrom/30 bg-white px-2 py-0.5 text-[10px] text-marrom/60">{quando(i.criado)}</span>
-                <div className="flex items-start gap-2 pl-10 pt-1.5">
-                  <p className="flex-1 whitespace-pre-wrap text-[15px] leading-relaxed">{i.texto}</p>
-                  <button className="btn-mini !min-h-[32px] !px-2" aria-label="Apagar ideia" onClick={() => alterar((d) => ({ ...d, ideias: d.ideias.filter((x) => x.id !== i.id) }))}><Trash2 size={14} /></button>
-                </div>
+              <li key={i.id} className="group relative pb-4">
+                <span className="manuscrito block text-[17px] leading-[32px] text-marrom/45">{quando(i.criado)}</span>
+                <p className="manuscrito whitespace-pre-wrap pr-9 text-[25px] leading-[32px] text-marrom">{i.texto}</p>
+                <button className="absolute right-0 top-7 grid h-9 w-9 place-items-center rounded-full text-marrom/40 transition hover:bg-white hover:text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" aria-label="Apagar ideia" onClick={() => alterar((d) => ({ ...d, ideias: d.ideias.filter((x) => x.id !== i.id) }))}><Trash2 size={15} /></button>
               </li>
             ))}
           </ol>
