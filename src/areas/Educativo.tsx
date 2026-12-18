@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock } from 'lucide-react'
+import { tintaSobre } from '../lib/catalogo'
 import type { Area, Dados, Guia, Painel as PainelId } from '../types'
-import { Linhas, Titulo } from '../components/ui'
+import { Linhas } from '../components/ui'
 import { GUIAS, minutosDeLeitura, TRILHAS } from '../content/guias'
-import { corNoCiclo, linhasDoCiclo } from '../lib/season'
+import { corNoCiclo, linhasDoCiclo, posicaoNoCiclo } from '../lib/season'
 import { parseCiclo } from '../lib/util'
 import type { Ciclo } from '../types'
 
@@ -28,45 +29,75 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       onAcao={() => irPara(guia.acao.area, guia.acao.painel)} />
   }
 
+  const [trilha, setTrilha] = useState<string>('todas')
+  const [aba, setAba] = useState<'guias' | 'lidos'>('guias')
+  const corTrilha = (id: string) => corNoCiclo(TRILHAS.findIndex((t) => t.id === id) * 0.9 + 0.2)
+  const destaque = GUIAS.find((g) => !dados.lidos.includes(g.id)) ?? GUIAS[0]
+  const lista = GUIAS.filter((g) => (trilha === 'todas' || g.trilha === trilha) && (aba === 'lidos' ? dados.lidos.includes(g.id) : true))
+  const abrir = (id: string) => { setAberto(id); window.scrollTo({ top: 0 }) }
+
   return (
-    <div className="space-y-8">
-      <div>
-        <Titulo className="mb-2">Educativo</Titulo>
-        <p className="max-w-prose text-[15px] leading-relaxed">Guias curtos e critérios práticos para decidir sobre tempo, rotina criativa e dinheiro. Escolha pelo momento em que você está.</p>
+    <div className="space-y-6">
+      {/* trilhas em pílulas */}
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1" role="radiogroup" aria-label="Trilha">
+        {[{ id: 'todas', nome: 'Todas' }, ...TRILHAS].map((t) => (
+          <button key={t.id} role="radio" aria-checked={trilha === t.id} onClick={() => setTrilha(t.id)}
+            className={`min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${trilha === t.id ? 'bg-rosa text-white' : 'text-marrom/80 hover:bg-white'}`}>
+            {t.nome}
+          </button>
+        ))}
       </div>
-      {TRILHAS.map((t, i) => {
-        const guias = GUIAS.filter((g) => g.trilha === t.id)
-        const lidos = guias.filter((g) => dados.lidos.includes(g.id)).length
-        return (
-          <section key={t.id} aria-labelledby={`tr-${t.id}`}>
-            <Linhas cores={linhasDoCiclo(mes, 0.5, 3, 0.35).map((_, k) => corNoCiclo(((mes + i) / 3) + k * 0.35))} w={4} className="rounded-sm">
-              <div className="bg-creme p-4">
-                <div className="mb-3 flex items-start justify-between gap-3">
-                  <div>
-                    <h3 id={`tr-${t.id}`} className="titulo text-2xl">{t.nome}</h3>
-                    <p className="mt-1 text-sm text-marrom/80">{t.frase}</p>
-                  </div>
-                  <span className="shrink-0 text-xs font-semibold text-marrom/70">{lidos}/{guias.length} lidos</span>
-                </div>
-                <ul className="space-y-2">
-                  {guias.map((g) => (
-                    <li key={g.id}>
-                      <button onClick={() => { setAberto(g.id); window.scrollTo({ top: 0 }) }} className="flex w-full items-center gap-3 cartao !px-3 !py-3 text-left hover:bg-[#fffdf8] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul">
-                        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${dados.lidos.includes(g.id) ? 'bg-oliva text-white' : 'bg-marrom/10'}`}>{dados.lidos.includes(g.id) ? <Check size={16} /> : <BookOpen size={16} />}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold leading-snug">{g.titulo}</span>
-                          <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-marrom/70"><Clock size={12} /> {minutosDeLeitura(g)} min de leitura</span>
-                        </span>
-                        <ArrowRight size={18} className="shrink-0 text-marrom/60" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Linhas>
-          </section>
-        )
-      })}
+
+      {/* guia em destaque */}
+      <button onClick={() => abrir(destaque.id)} className="block w-full overflow-hidden rounded-[26px] bg-marrom text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+        <div className="p-5 pb-4">
+          <p className="mono text-[11px] text-ouro">{dados.lidos.includes(destaque.id) ? 'Para reler' : 'Comece por este'}</p>
+          <h2 className="mt-1 text-[30px] font-extrabold leading-[1.05] tracking-tight text-rosa">{destaque.titulo}</h2>
+        </div>
+        <Linhas cores={linhasDoCiclo(mes, 0.5, 6, 0.3)} w={7} className="mx-3 rounded-[18px] [&_div]:rounded-[14px]">
+          <div className="grid min-h-[110px] place-items-center p-4" style={{ background: corNoCiclo(posicaoNoCiclo(mes) + 1.8) }}>
+            <p className="text-center text-[15px] font-semibold leading-snug" style={{ color: tintaSobre(corNoCiclo(posicaoNoCiclo(mes) + 1.8)) }}>{destaque.gancho}</p>
+          </div>
+        </Linhas>
+        <div className="flex items-center justify-between p-4 text-sm font-bold text-rosa">
+          <span>{TRILHAS.find((t) => t.id === destaque.trilha)!.nome} · {minutosDeLeitura(destaque)} min</span>
+          <ArrowRight size={18} />
+        </div>
+      </button>
+
+      {/* abas grandes com contagem */}
+      <div className="flex items-start gap-5" role="tablist" aria-label="Guias">
+        {([['guias', 'Guias', GUIAS.filter((g) => trilha === 'todas' || g.trilha === trilha).length], ['lidos', 'Lidos', dados.lidos.length]] as const).map(([id, nome, n]) => (
+          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`text-[36px] font-extrabold leading-none tracking-tight transition focus-visible:outline-none focus-visible:underline ${aba === id ? 'text-marrom' : 'text-marrom/30'}`}>
+            {nome}<sup className="mono ml-0.5 align-super text-[11px] font-medium">{n}</sup>
+          </button>
+        ))}
+      </div>
+
+      {/* guias em pílulas */}
+      {lista.length === 0 ? (
+        <p className="text-sm text-marrom/70">{aba === 'lidos' ? 'Nenhum guia lido nesta trilha ainda.' : 'Nenhum guia nesta trilha.'}</p>
+      ) : (
+        <ul className="space-y-3">
+          {lista.map((g) => {
+            const lido = dados.lidos.includes(g.id)
+            const cor = corTrilha(g.trilha)
+            return (
+              <li key={g.id}>
+                <button onClick={() => abrir(g.id)} className="flex w-full items-center gap-4 rounded-full bg-[#efe8d8] p-2 pr-5 text-left transition hover:bg-[#e8dfca] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+                  <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full" style={{ background: cor, color: tintaSobre(cor) }}>
+                    {lido ? <Check size={26} strokeWidth={2.5} /> : <BookOpen size={24} />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[17px] font-semibold leading-snug">{g.titulo}</span>
+                    <span className="mono mt-1 block text-[10px] text-marrom/60">{TRILHAS.find((t) => t.id === g.trilha)!.nome} · {minutosDeLeitura(g)} min</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }

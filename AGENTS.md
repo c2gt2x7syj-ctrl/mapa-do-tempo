@@ -46,3 +46,11 @@ Os produtos têm cores e elementos próprios, mas os **mesmos controles**. Use a
 - Menu inferior flutuante e arredondado, como no Adesivos
 - Fonte de interface: Figtree (a mesma do Adesivos). A fonte de destaque fica com cada produto (aqui, Anton)
 O que é só do Mapa do Tempo: as linhas concêntricas em degradê sazonal e o título espelhado.
+
+## Padrões vindos das referências (dez/2026)
+- Tempo abre com "Hoje": saudação, semana em pílulas verticais (ponto = marco, símbolo = tom), aviso do próximo marco que mexe no caixa e 4 atalhos.
+- Marcos usam cor e ícone por tipo (`src/lib/catalogo.ts`): etiquetas na lista do mês e cartões coloridos.
+- "O ano" = 12 mini-calendários na cor da estação.
+- Caixa: resumo em blocos, contador do próximo vencimento em fonte de pontos (Doto), teto como anel por categoria, campo rápido "Quanto saiu?" que abre o resto do formulário.
+- Educativo: trilhas em pílulas, guia em destaque escuro com as linhas, abas grandes com contagem, guias em pílulas com legenda mono (IBM Plex Mono, classe `.mono`).
+- Botão laranja "+" ao lado do menu abre a captura rápida (gasto, marco, ideia).

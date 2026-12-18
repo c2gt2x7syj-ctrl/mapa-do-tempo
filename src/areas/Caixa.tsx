@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Lock, LockOpen, Plus, Trash2, Unlock } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Copy, Lock, LockOpen, Plus, Trash2, Unlock } from 'lucide-react'
+import { COR_TIPO_LANC, iconeCategoria, TIPOS_MARCO } from '../lib/catalogo'
 import type { Ciclo, Dados, Intencao, Lancamento, StatusLanc, TipoLanc } from '../types'
-import { Painel, Titulo, Vazio } from '../components/ui'
-import { linhasDoCiclo } from '../lib/season'
-import { brl, dataNoCiclo, formatarData, hoje, lerValor, moverCiclo, novoId, nomeCiclo, parseCiclo, statusFinal, TIPOS_LANC } from '../lib/util'
+import { Titulo, Vazio } from '../components/ui'
+import { brl, dataNoCiclo, formatarData, hoje, lerValor, moverCiclo, novoId, nomeCiclo, statusFinal, TIPOS_LANC } from '../lib/util'
 import { comparativo, fixosParaCopiar, realizado, resumoDoCiclo, usoDoTeto } from '../lib/finance'
 
 const CATEGORIAS: Record<TipoLanc, string[]> = {
@@ -21,8 +21,6 @@ interface Props {
 }
 
 export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
-  const { mes } = parseCiclo(ciclo)
-  const moldura = useMemo(() => linhasDoCiclo(mes, 0.5, 3, 0.45), [mes])
   const refValor = useRef<HTMLInputElement>(null)
   const refTeto = useRef<HTMLInputElement>(null)
   const refFech = useRef<HTMLElement>(null)
@@ -33,7 +31,6 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
   const teto = dados.tetos[ciclo]
   const uso = usoDoTeto(resumo.variaveis.total, teto ?? 0)
   const gastoVar = resumo.variaveis.total
-  const pct = uso.pct
   const fechamento = dados.fechamentos[ciclo]
 
   const [editandoTeto, setEditandoTeto] = useState(false)
@@ -64,20 +61,22 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
 
   return (
     <div className="space-y-8">
-      {/* resumo */}
+      {/* resumo em blocos */}
       <section aria-labelledby="c-res">
-        <Painel cores={moldura}>
-          <Titulo className="!text-2xl mb-3"><span id="c-res">Resumo de {nomeCiclo(ciclo)}</span></Titulo>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Cartao rotulo="Entradas previstas" valor={resumo.entradasPrev} />
-            <Cartao rotulo="Entradas recebidas" valor={resumo.entradasRec} bom />
-            <Cartao rotulo="Saídas fixas" valor={resumo.fixas.total} sub={`${brl(resumo.fixas.pago)} pagas`} />
-            <Cartao rotulo="Saídas variáveis" valor={gastoVar} sub={`${brl(resumo.variaveis.pago)} pagas`} />
-            <Cartao rotulo="Reserva / imposto" valor={resumo.reservas.total} sub={`${brl(resumo.reservas.pago)} guardados`} />
-            <Cartao rotulo="Saldo livre" valor={resumo.saldoLivre} forte sub={`previsto ${brl(resumo.saldoPrevisto)}`} />
-          </dl>
-          <p className="mt-3 text-[11px] leading-snug text-marrom/70">Saldo livre = o que já entrou menos o que já saiu (saídas e reservas pagas). O “previsto” conta tudo, inclusive o que ainda não aconteceu.</p>
-        </Painel>
+        <Titulo className="mb-3"><span id="c-res">{nomeCiclo(ciclo)}</span></Titulo>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="col-span-2 rounded-[26px] bg-marrom p-5 text-creme">
+            <p className="mono text-[11px] text-creme/70">Saldo livre</p>
+            <p className={`font-display text-[52px] leading-none ${resumo.saldoLivre < 0 ? 'text-ouro' : ''}`}>{brl(resumo.saldoLivre)}</p>
+            <p className="mt-2 text-sm text-creme/75">previsto até o fim do mês: <b className="text-creme">{brl(resumo.saldoPrevisto)}</b></p>
+          </div>
+          <Bloco rotulo="Entradas" valor={resumo.entradasRec} sub={`de ${brl(resumo.entradasPrev)} previstas`} cor={COR_TIPO_LANC.entrada} />
+          <Bloco rotulo="Reserva / imposto" valor={resumo.reservas.total} sub={`${brl(resumo.reservas.pago)} guardados`} cor={COR_TIPO_LANC.reserva} />
+          <Bloco rotulo="Saídas fixas" valor={resumo.fixas.total} sub={`${brl(resumo.fixas.pago)} pagas`} cor={COR_TIPO_LANC.saida_fixa} />
+          <Bloco rotulo="Saídas variáveis" valor={gastoVar} sub={`${brl(resumo.variaveis.pago)} pagas`} cor={COR_TIPO_LANC.saida_variavel} />
+          <Contador dados={dados} />
+        </div>
+        <p className="mt-3 text-[12px] leading-snug text-marrom/65">Saldo livre = o que já entrou menos o que já saiu (saídas e reservas pagas).</p>
       </section>
 
       {/* teto */}
@@ -90,15 +89,12 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           <FormTeto inputRef={refTeto} atual={teto} onSalvar={(v) => { alterar((d) => { const tetos = { ...d.tetos }; if (v > 0) tetos[ciclo] = v; else delete tetos[ciclo]; return { ...d, tetos } }); setEditandoTeto(false) }} />
         )}
         {teto ? (
-          <div className="cartao">
-            <div className="mb-2 flex items-baseline justify-between text-sm">
-              <span><b className="font-display text-2xl">{brl(gastoVar)}</b> de {brl(teto)} em saídas variáveis</span>
-              <span className="font-semibold">{Math.round(pct * 100)}%</span>
+          <div className="cartao flex items-center gap-5">
+            <Anel teto={teto} variaveis={doMes.filter((l) => l.tipo === 'saida_variavel')} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold">{uso.nivel === 'estourou' ? `Passou ${brl(-uso.folga)} do teto.` : `Ainda cabem ${brl(uso.folga)}.`}</p>
+              <p className="mt-1 text-sm text-marrom/65">Vale para as saídas variáveis. {uso.nivel === 'atencao' ? 'Já passou de 80%.' : ''}</p>
             </div>
-            <div className="h-3 overflow-hidden rounded-full bg-marrom/15" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(pct * 100))} aria-label="Uso do teto mensal">
-              <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, pct * 100)}%`, background: uso.nivel === 'estourou' ? '#e84e1b' : uso.nivel === 'atencao' ? '#f5b819' : '#95c11f' }} />
-            </div>
-            <p className="mt-2 text-sm">{uso.nivel === 'estourou' ? `Passou ${brl(-uso.folga)} do teto.` : `Ainda cabem ${brl(uso.folga)}.`}</p>
           </div>
         ) : (
           !editandoTeto && <Vazio>Sem teto definido neste ciclo. O teto vale para as saídas variáveis (mercado, lazer, transporte…), não para as fixas.</Vazio>
@@ -127,14 +123,15 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
                 const entrada = l.tipo === 'entrada'
                 return (
                   <li key={l.id} className="flex items-center gap-3 px-3 py-3">
+                    {(() => { const I = iconeCategoria(l.categoria); const c = COR_TIPO_LANC[l.tipo]; return <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px]" style={{ background: c + '2e', color: c === '#f5b819' ? '#683c11' : c }}><I size={19} /></span> })()}
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{l.categoria}</p>
                       <p className="truncate text-xs text-marrom/70">{formatarData(l.data)} · {TIPOS_LANC[l.tipo]}{marco ? ` · ${marco.titulo}` : ''}</p>
                     </div>
-                    <span className={`font-display text-xl ${entrada ? 'text-oliva' : ''}`}>{entrada ? '+' : '−'} {brl(l.valor)}</span>
-                    <button className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${realizado(l) ? 'bg-oliva/25 text-marrom' : 'bg-[#efe8d8] text-marrom/70'}`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
-                      {l.status}
-                    </button>
+                    <span className="flex shrink-0 flex-col items-end gap-1"><span className={`whitespace-nowrap text-[16px] font-bold ${entrada ? 'text-[#5d7d0d]' : ''}`}>{entrada ? '+' : '−'} {brl(l.valor)}</span>
+                    <button className={`min-h-[30px] rounded-lg px-2.5 text-xs font-bold ${realizado(l) ? 'bg-oliva/25 text-marrom' : 'bg-[#efe8d8] text-marrom/70'}`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
+                      <span className="mono text-[10px]">{l.status}</span>
+                    </button></span>
                     <button className="btn-mini !px-2" aria-label="Apagar lançamento" onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.filter((x) => x.id !== l.id) }))}><Trash2 size={15} /></button>
                   </li>
                 )
@@ -153,13 +150,71 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
   )
 }
 
-function Cartao({ rotulo, valor, sub, bom, forte }: { rotulo: string; valor: number; sub?: string; bom?: boolean; forte?: boolean }) {
+function Bloco({ rotulo, valor, sub, cor }: { rotulo: string; valor: number; sub: string; cor: string }) {
   return (
-    <div className={`rounded-lg p-3 ${forte ? 'bg-marrom text-creme' : 'bg-white/70'}`}>
-      <dt className={`text-[11px] font-semibold uppercase tracking-wider ${forte ? 'text-creme/80' : 'text-marrom/70'}`}>{rotulo}</dt>
-      <dd className={`font-display text-2xl leading-tight ${bom && !forte ? 'text-oliva' : ''} ${forte && valor < 0 ? 'text-ouro' : ''}`}>{brl(valor)}</dd>
-      {sub && <p className={`text-[11px] ${forte ? 'text-creme/75' : 'text-marrom/60'}`}>{sub}</p>}
+    <div className="rounded-[22px] bg-white p-4 shadow-[0_10px_30px_-20px_rgb(104_60_17/.5)]">
+      <span className="mb-2 block h-1.5 w-8 rounded-full" style={{ background: cor }} />
+      <p className="mono text-[10px] text-marrom/60">{rotulo}</p>
+      <p className="font-display text-[26px] leading-tight">{brl(valor)}</p>
+      <p className="text-[12px] text-marrom/60">{sub}</p>
     </div>
+  )
+}
+
+/** contador em pontinhos até o próximo marco que mexe no caixa */
+function Contador({ dados }: { dados: Dados }) {
+  const h = hoje()
+  const prox = dados.marcos.filter((m) => m.impactaCaixa && !m.feito && m.data >= h).sort((a, b) => a.data.localeCompare(b.data))[0]
+  const dias = prox ? Math.round((new Date(prox.data + 'T00:00').getTime() - new Date(h + 'T00:00').getTime()) / 86400000) : null
+  return (
+    <div className="col-span-2 rounded-[22px] bg-[#2a1806] p-4 text-creme">
+      <p className="mono text-[11px] text-creme/60">Próximo vencimento</p>
+      {prox ? (
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[17px] font-bold">{prox.titulo}</p>
+            <p className="text-sm text-creme/65">{TIPOS_MARCO[prox.tipo].nome} · {formatarData(prox.data)}</p>
+          </div>
+          <p className="pontos shrink-0 text-right text-[44px] leading-[.85] text-ouro" aria-label={dias === 0 ? 'hoje' : `em ${dias} dias`}>
+            {dias === 0 ? 'HOJE' : String(dias).padStart(2, '0')}<span className="block text-[18px] text-creme/70">{dias === 0 ? '' : dias === 1 ? 'DIA' : 'DIAS'}</span>
+          </p>
+        </div>
+      ) : (
+        <p className="mt-1 text-sm text-creme/70">Nenhum marco que mexe no caixa pela frente. Marque impostos e vencimentos no Tempo.</p>
+      )}
+    </div>
+  )
+}
+
+/** anel do teto: cada categoria de saída variável é um trecho de cor */
+function Anel({ teto, variaveis }: { teto: number; variaveis: Lancamento[] }) {
+  const CORES = ['#e84e1b', '#f5b819', '#14a8dc', '#ef5da0', '#95c11f', '#c99aea', '#683c11']
+  const porCat = new Map<string, number>()
+  for (const l of variaveis) porCat.set(l.categoria, (porCat.get(l.categoria) ?? 0) + l.valor)
+  const fatias = [...porCat.entries()].sort((a, b) => b[1] - a[1])
+  const total = fatias.reduce((a, [, v]) => a + v, 0)
+  const R = 46, C = 2 * Math.PI * R, base = Math.max(teto, total)
+  let acc = 0
+  return (
+    <figure className="relative shrink-0">
+      <svg width="132" height="132" viewBox="0 0 120 120" role="img" aria-label={`${brl(total)} de ${brl(teto)} usados`}>
+        <circle cx="60" cy="60" r={R} fill="none" stroke="#efe8d8" strokeWidth="14" />
+        {fatias.map(([cat, v], i) => {
+          const len = (v / base) * C
+          const el = <circle key={cat} cx="60" cy="60" r={R} fill="none" stroke={CORES[i % CORES.length]} strokeWidth="14" strokeLinecap="butt" strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 60 60)" />
+          acc += len
+          return el
+        })}
+      </svg>
+      <figcaption className="absolute inset-0 grid place-items-center text-center">
+        <span><b className="font-display block text-[22px] leading-none">{Math.round((total / teto) * 100)}%</b><span className="text-[11px] text-marrom/60">de {brl(teto)}</span></span>
+      </figcaption>
+      {fatias.length > 0 && (
+        <ul className="mt-2 space-y-0.5 text-[11px]">
+          {fatias.slice(0, 4).map(([cat], i) => <li key={cat} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: CORES[i % CORES.length] }} />{cat}</li>)}
+        </ul>
+      )}
+    </figure>
   )
 }
 
@@ -186,6 +241,7 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
   const [status, setStatus] = useState<StatusLanc>('pago')
   const [marcoId, setMarcoId] = useState('')
   const [msg, setMsg] = useState('')
+  const [expandido, setExpandido] = useState(false)
 
   // ao trocar de mês, a data sugerida acompanha
   useEffect(() => { setData(hoje().startsWith(ciclo) ? hoje() : dataNoCiclo(ciclo, 1)); setMarcoId('') }, [ciclo])
@@ -197,45 +253,57 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
   }
   const finais: StatusLanc[] = ['previsto', statusFinal(tipo)]
 
+  const aberto = valor.trim() !== '' || expandido
+  const CorT = COR_TIPO_LANC[tipo]
   return (
-    <form className="space-y-3 cartao" onSubmit={(e) => {
+    <form className="cartao space-y-4" onSubmit={(e) => {
       e.preventDefault()
       const v = lerValor(valor)
       if (!(v > 0)) return setMsg('Digite o valor, como 45 ou 1.250,50.')
       if (!data) return setMsg('Escolha a data.')
       if (!categoria.trim()) return setMsg('Escolha ou escreva a categoria.')
       onSalvar({ id: novoId(), tipo, categoria: categoria.trim(), valor: v, data, status, marcoId: marcoId || undefined })
-      setValor(''); setMsg('')
+      setValor(''); setMsg(''); setExpandido(false)
       inputRef.current?.focus()
     }}>
-      <div role="radiogroup" aria-label="Tipo" className="abas grid-cols-2 sm:grid-cols-4">
-        {(Object.keys(TIPOS_LANC) as TipoLanc[]).map((t) => (
-          <button type="button" key={t} role="radio" aria-checked={tipo === t} onClick={() => trocarTipo(t)} className="aba">
-            {TIPOS_LANC[t]}
-          </button>
-        ))}
+      {/* campo rápido: tipo + valor numa linha só */}
+      <div className="flex items-stretch gap-2">
+        <label className="relative flex shrink-0 items-center rounded-[14px] pl-3 pr-8 text-sm font-bold" style={{ background: CorT + '2e' }}>
+          <span className="sr-only">Tipo</span>
+          <span className="mr-1 h-2.5 w-2.5 rounded-full" style={{ background: CorT }} aria-hidden="true" />
+          <select value={tipo} onChange={(e) => trocarTipo(e.target.value as TipoLanc)} className="appearance-none bg-transparent py-3 pl-1 outline-none">
+            {(Object.keys(TIPOS_LANC) as TipoLanc[]).map((t) => <option key={t} value={t}>{TIPOS_LANC[t]}</option>)}
+          </select>
+          <ChevronDown size={16} className="pointer-events-none absolute right-2.5" aria-hidden="true" />
+        </label>
+        <label htmlFor="l-val" className="sr-only">Valor em reais</label>
+        <input id="l-val" ref={inputRef} className="campo min-w-0 flex-1 !text-[17px]" inputMode="decimal" autoComplete="off" value={valor} onFocus={() => setExpandido(true)} onChange={(e) => setValor(e.target.value)} placeholder={tipo === 'entrada' ? 'Quanto entrou?' : 'Quanto saiu?'} />
+      </div>
+
+      {aberto && (<>
+      <div>
+        <span className="rotulo">Categoria</span>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoria">
+          {CATEGORIAS[tipo].map((c) => { const I = iconeCategoria(c); const on = categoria === c; return (
+            <button type="button" key={c} role="radio" aria-checked={on} onClick={() => setCategoria(c)} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" style={on ? { background: CorT, color: CorT === '#c99aea' || CorT === '#95c11f' ? '#3a2208' : '#fff' } : { background: '#f3efe6' }}>
+              <I size={15} /> {c}
+            </button>
+          ) })}
+        </div>
+        {!CATEGORIAS[tipo].includes(categoria) || categoria === 'Outros' ? (
+          <input aria-label="Outra categoria" className="campo mt-2" value={categoria === 'Outros' ? '' : categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Escreva a categoria" maxLength={40} />
+        ) : null}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="rotulo" htmlFor="l-val">Valor (R$)</label>
-          <input id="l-val" ref={inputRef} className="campo" inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0,00" />
-        </div>
         <div>
           <label className="rotulo" htmlFor="l-data">Data</label>
           <input id="l-data" type="date" className="campo" value={data} onChange={(e) => setData(e.target.value)} />
         </div>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="rotulo" htmlFor="l-cat">Categoria</label>
-          <input id="l-cat" className="campo" list="cats" value={categoria} onChange={(e) => setCategoria(e.target.value)} maxLength={40} />
-          <datalist id="cats">{CATEGORIAS[tipo].map((c) => <option key={c} value={c} />)}</datalist>
-        </div>
-        <div>
-          <label className="rotulo" htmlFor="l-st">Status</label>
-          <select id="l-st" className="campo" value={status} onChange={(e) => setStatus(e.target.value as StatusLanc)}>
-            {finais.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          <span className="rotulo">Status</span>
+          <div className="abas grid-cols-2" role="radiogroup" aria-label="Status">
+            {finais.map((st) => <button type="button" key={st} role="radio" aria-checked={status === st} onClick={() => setStatus(st)} className="aba !min-h-[44px] !text-[13px]">{st}</button>)}
+          </div>
         </div>
       </div>
       {marcos.length > 0 && (
@@ -247,8 +315,9 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
           </select>
         </div>
       )}
-      <p className="min-h-[1.1em] text-sm text-laranja" role="alert">{msg}</p>
-      <button className="btn btn-largo" type="submit"><Plus size={16} /> Lançar</button>
+      </>)}
+      {msg && <p className="text-sm text-laranja" role="alert">{msg}</p>}
+      {aberto && <button className="btn btn-largo" type="submit"><Plus size={16} /> Lançar</button>}
     </form>
   )
 }

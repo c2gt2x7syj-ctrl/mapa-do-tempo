@@ -17,6 +17,8 @@ body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font
   --ocp-foco: 0 0 0 4px rgb(20 168 220 / .28);
 }
 @layer components {
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+  .pontos { font-family: Doto, 'IBM Plex Mono', monospace; font-weight: 900; }
   .titulo { @apply font-display uppercase leading-[0.95] tracking-tight text-marrom; }
   .cartao { @apply bg-white p-4 shadow-[0_10px_30px_-18px_rgb(104_60_17/.45)] sm:p-5; border-radius: var(--ocp-raio-cartao); }
   .campo { @apply w-full bg-[#f3efe6] px-4 text-[16px] text-marrom placeholder:text-marrom/40 outline-none transition; min-height: var(--ocp-altura); border-radius: var(--ocp-raio-campo); border: 1.5px solid transparent; }

@@ -13,14 +13,18 @@ export const dadosVazios = (): Dados => ({
   tetos: {},
   fechamentos: {},
   lidos: [],
+  ideias: [],
 })
+
+/** completa campos que backups e versões antigas não tinham */
+export const migrar = (d: Dados): Dados => ({ ...d, ideias: Array.isArray(d.ideias) ? d.ideias : [] })
 
 function carregar(): Dados {
   try {
     const bruto = localStorage.getItem(CHAVE)
     if (!bruto) return dadosVazios()
     const x = JSON.parse(bruto)
-    return validarDados(x) ? x : dadosVazios()
+    return validarDados(x) ? migrar(x) : dadosVazios()
   } catch {
     return dadosVazios()
   }
@@ -66,5 +70,5 @@ export async function lerBackup(arquivo: File): Promise<Dados> {
   const texto = await arquivo.text()
   const x = JSON.parse(texto)
   if (!validarDados(x)) throw new Error('Esse arquivo não parece um backup do Mapa do Tempo.')
-  return x
+  return migrar(x)
 }

@@ -12,6 +12,7 @@ export interface Marco {
   data: string // YYYY-MM-DD
   tipo: TipoMarco
   impactaCaixa: boolean
+  feito?: boolean
 }
 
 export interface Prioridade {
@@ -51,6 +52,14 @@ export interface Dados {
   fechamentos: Record<Ciclo, Fechamento>
   /** guias marcados como lidos */
   lidos: string[]
+  /** espaço de ideias: anotações rápidas */
+  ideias: Ideia[]
+}
+
+export interface Ideia {
+  id: string
+  texto: string
+  criado: string // ISO com hora
 }
 
 /** Intenção de navegação vinda de um botão de ação do Educativo */
@@ -61,6 +70,7 @@ export type Painel =
   | 'nova-prioridade'
   | 'novo-marco'
   | 'copiar-fixos'
+  | 'nova-ideia'
 
 export interface Intencao {
   area: Area
