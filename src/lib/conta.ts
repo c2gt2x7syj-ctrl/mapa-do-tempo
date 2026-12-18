@@ -15,7 +15,7 @@ export const URL_CRIAR_CONTA = 'https://adesivo.ocupretar.com.br'
 
 export interface Sessao { token: string; email: string; nome?: string }
 
-async function rpc<T>(fn: string, corpo: Record<string, unknown>): Promise<T> {
+export async function rpc<T>(fn: string, corpo: Record<string, unknown>): Promise<T> {
   const r = await fetch(`${URL_API}/${fn}`, {
     method: 'POST',
     headers: { apikey: CHAVE_PUBLICA, 'Content-Type': 'application/json' },

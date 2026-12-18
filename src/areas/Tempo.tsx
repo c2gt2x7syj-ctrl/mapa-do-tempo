@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet, X } from 'lucide-react'
+import { avisosLigados } from '../lib/useAvisos'
+import { ArrowRight, Bell, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet, X } from 'lucide-react'
 import type { Area, Ciclo, Dados, Forma, Intencao, Marco, Painel as PainelId, TipoMarco } from '../types'
 import { Painel, Simbolo, Titulo, Vazio } from '../components/ui'
 import { linhasDoCiclo } from '../lib/season'
@@ -153,8 +154,12 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
             })}
           </div>
         )}
+        {marcosDoMes.some((m) => !m.feito && m.data >= hojeIso) && !avisosLigados() && (
+          <button className="btn-mini mt-3" onClick={() => { irPara('conta'); setTimeout(() => document.getElementById('avisos')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120) }}>
+            <Bell size={14} /> Me avisar quando estiver chegando
+          </button>
+        )}
       </section>
-
       </div>
     </div>
   )

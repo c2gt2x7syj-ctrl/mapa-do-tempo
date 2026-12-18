@@ -26,6 +26,7 @@ Web app de planner de ciclos + caixa leve + educativo gratuito. MVP sem backend:
 - Objetos do Mapa: `supabase/mapa_auth.sql` (tabelas `mapa_dados`, `mapa_sessoes`, `mapa_tentativas`, RLS ligado sem políticas; acesso só pelas funções `mapa_entrar`, `mapa_carregar`, `mapa_salvar`, `mapa_sair`). Mudou o SQL? Rode no SQL Editor do Supabase e commite o arquivo.
 - Front: `src/lib/conta.ts` (chamadas e junção dos dados) e `src/lib/useConta.ts` (sincroniza 1,2 s após cada edição). Só a chave publicável vai no código; nunca coloque chave secreta no front.
 - Criar conta e trocar senha acontecem no Adesivos Ocupretar.
+- Avisos (Web Push): `supabase/mapa_push.sql` (inscrições + agenda por aparelho), `api/avisos.js` (cron diário da Vercel às 11h UTC = 8h de Brasília, em `vercel.json`; POST `acao: 'teste'`), `public/sw.js`, `src/lib/avisos.ts` (monta a agenda; testado) e `src/lib/useAvisos.ts`. A chave privada VAPID fica **só** na variável `MAPA_PUSH_CHAVE` da Vercel; o banco guarda só o hash de `sha256('mapa-rpc:' + chave)`. Trocar a chave = gerar par novo, atualizar `VAPID_PUBLICA` (front e api) e o hash no SQL.
 - Valores em reais com 2 casas, sempre via `lerValor` (aceita `1.250,50`, `1250,5`, `1250.5`) e `brl`.
 - Máximo de 3 prioridades por ciclo.
 - Status: entrada `previsto`/`recebido`; saídas e reservas `previsto`/`pago`. "Realizado" = não está `previsto`.

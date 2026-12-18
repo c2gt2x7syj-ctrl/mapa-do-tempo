@@ -7,6 +7,7 @@ import { Cabecalho } from './components/Cabecalho'
 import Tempo from './areas/Tempo'
 import Caixa from './areas/Caixa'
 import { LinguaIdeias } from './components/LinguaIdeias'
+import { PainelAvisos } from './components/PainelAvisos'
 import Educativo from './areas/Educativo'
 import { exportarJson, lerBackup, useDados } from './lib/store'
 import { cicloAtual, parseCiclo } from './lib/util'
@@ -93,6 +94,9 @@ export default function App() {
               <button className="btn" onClick={() => setEntrando(true)}>Entrar</button>
             </div>
           )}
+        </Bloco>
+        <Bloco titulo="Avisos" id="avisos" abertoInicial>
+          <PainelAvisos dados={dados} />
         </Bloco>
         <Bloco titulo="Backup">
           <p className="mb-3 text-sm text-marrom/75">Uma cópia dos seus dados em arquivo. Serve pra guardar ou levar pra outro aparelho sem usar a conta.</p>
