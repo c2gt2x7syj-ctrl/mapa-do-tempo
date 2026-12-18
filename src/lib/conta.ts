@@ -82,6 +82,9 @@ export function juntar(conta: Dados, local: Dados): Dados {
     prioridades: porId(conta.prioridades, local.prioridades),
     lancamentos: porId(conta.lancamentos, local.lancamentos),
     ideias: porId(conta.ideias, local.ideias),
+    caixinhas: porId(conta.caixinhas, local.caixinhas),
+    movimentos: porId(conta.movimentos, local.movimentos),
+    metas: conta.metas.valores.length ? { ...conta.metas, jaGuardado: conta.metas.jaGuardado || local.metas.jaGuardado } : local.metas,
     dias: { ...local.dias, ...conta.dias },
     tetos: { ...local.tetos, ...conta.tetos },
     fechamentos: { ...local.fechamentos, ...conta.fechamentos },
@@ -90,4 +93,4 @@ export function juntar(conta: Dados, local: Dados): Dados {
 }
 
 export const temAlgo = (d: Dados) =>
-  d.marcos.length + d.prioridades.length + d.lancamentos.length + d.ideias.length + Object.keys(d.dias).length > 0
+  d.marcos.length + d.prioridades.length + d.lancamentos.length + d.ideias.length + d.caixinhas.length + d.movimentos.length + Object.keys(d.dias).length > 0

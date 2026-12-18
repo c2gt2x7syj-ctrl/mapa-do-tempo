@@ -8,8 +8,9 @@ Web app de planner de ciclos + caixa leve + educativo gratuito. MVP sem backend:
 3. Mudou regra de cálculo? Escreva ou ajuste o teste primeiro.
 
 ## Estrutura
-- `src/areas/`: `Tempo`, `Caixa`, `Educativo` (uma tela por área, sem lógica de cálculo dentro)
-- `src/lib/finance.ts`: **toda** a conta de dinheiro (resumo, teto, comparativo, copiar fixos). Funções puras e testadas
+- `src/areas/`: `Tempo`, `Caixa`, `Educativo`, `Poupanca` (metas, caixinhas e o ano em números), sem lógica de cálculo dentro
+- Computador (`lg:`): cada área em duas colunas (`grid lg:grid-cols-2`); a ordem no celular é coluna da esquerda e depois a da direita
+- `src/lib/finance.ts`: **toda** a conta de dinheiro (resumo, teto, comparativo, copiar fixos, resumo do ano, metas, caixinhas). Funções puras e testadas. Guardado = sobra do mês + reservas de poupança (reserva cujo nome não é imposto)
 - `src/lib/season.ts`: ciclo das estações (verão laranja, outono ouro, inverno marrom, primavera rosa)
 - `src/lib/meses.ts`: **paleta de cada mês** (degradê do topo, cor forte, tom suave, tinta). O `App` aplica como variáveis CSS `--mes-*`
 - `src/lib/store.ts`: persistência (`localStorage`, chave `mapa-do-tempo:v1`), exportar e importar backup JSON
@@ -53,7 +54,7 @@ Fonte: PDF "OCP Adesivos · redesenho" (dez/2026). Vale para todos os produtos O
 - Espaço em passos de 4 (8, 12, 16, 20, 24). Toque mínimo de 44 px.
 - Uma cor de destaque por bloco, nunca três. Sem caixas dentro de caixas: separar com espaço ou linha.
 - Sombra só no que flutua (menu, mapa). Degradê só no topo (abertura) e na pílula de criar do menu.
-- Menu: botões redondos escuros por área + pílula central em degradê ciano/lima/rosa com "+" ("Postar" no Adesivos, "Anotar" aqui).
+- Menu (igual ao Adesivos atual): uma barra creme brilhante e flutuante, ícones em contorno marrom/vinho, botão central redondo lima com borda branca ("+ Anotar" aqui) e avatar da conta na ponta direita.
 
 ## Cor de cada mês
 Cada mês tem paleta própria em `src/lib/meses.ts`, montada com as cores do calendário e coerente com a estação. Ela pinta: degradê da abertura (`--mes-a/b/c`), brilho do fundo, dia escolhido, semana, filtro ativo, aba ativa (`--mes-suave`), saldo livre, destaque do Educativo, "Comece por aqui", botão da área ativa no menu e os 12 meses do ano. Use `.mes-cheio` ou `var(--mes-forte)`; não fixe cor nesses lugares. Ação (ciano), etiqueta (lima) e as cores por tipo de marco não mudam com o mês.

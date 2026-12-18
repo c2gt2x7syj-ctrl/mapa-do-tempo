@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Lancamento } from '../types'
-import { comparativo, fixosParaCopiar, resumoDoCiclo, usoDoTeto } from './finance'
+import { comparativo, ehPoupanca, fixosParaCopiar, progressoMetas, resumoDoAno, resumoDoCiclo, saldosCaixinhas, usoDoTeto } from './finance'
 import { lerValor, moverCiclo, primeiroDiaSemana, diasNoMes } from './util'
 import { corNoCiclo, posicaoNoCiclo } from './season'
 
@@ -85,5 +85,48 @@ describe('estações', () => {
   it('fevereiro é verão pleno (laranja) e novembro é primavera (rosa)', () => {
     expect(corNoCiclo(posicaoNoCiclo(1))).toBe('rgb(232 78 27)')
     expect(corNoCiclo(posicaoNoCiclo(10))).toBe('rgb(239 93 160)')
+  })
+})
+
+describe('ano e metas', () => {
+  const ls = [
+    L({ tipo: 'entrada', valor: 5000, status: 'recebido', data: '2027-01-05' }),
+    L({ tipo: 'saida_fixa', valor: 2000, status: 'pago', data: '2027-01-10' }),
+    L({ tipo: 'reserva', categoria: 'Reserva de emergência', valor: 500, status: 'pago', data: '2027-01-11' }),
+    L({ tipo: 'reserva', categoria: 'Imposto (DAS, IR)', valor: 300, status: 'pago', data: '2027-01-12' }),
+    L({ tipo: 'entrada', valor: 4000, status: 'recebido', data: '2027-02-05' }),
+    L({ tipo: 'saida_variavel', valor: 1000, status: 'pago', data: '2027-02-08' }),
+  ]
+  it('reserva de emergência é poupança; imposto não', () => {
+    expect(ehPoupanca(ls[2])).toBe(true)
+    expect(ehPoupanca(ls[3])).toBe(false)
+  })
+  it('acumula sobra + poupança mês a mês, partindo do já guardado', () => {
+    const a = resumoDoAno(2027, ls, 1000)
+    expect(a[0].sobra).toBe(5000 - 2000 - 500 - 300)
+    expect(a[0].guardado).toBe(2200 + 500)
+    expect(a[0].acumulado).toBe(1000 + 2700)
+    expect(a[1].acumulado).toBe(3700 + 3000)
+    expect(a[2].acumulado).toBe(6700) // mês sem lançamento não muda
+  })
+  it('metas: quando bateu, quanto falta e ritmo', () => {
+    const a = resumoDoAno(2027, ls, 1000)
+    const [m5, m10] = progressoMetas([10000, 5000], a, 2)
+    expect(m5).toMatchObject({ valor: 5000, falta: 0, bateEm: '2027-02' })
+    expect(m10.falta).toBe(3300)
+    expect(m10.porMes).toBe(330) // 10 meses restantes (mar–dez)
+    expect(m10.noRitmo).toBe('2027-04') // média 2850/mês a partir de fevereiro
+  })
+})
+
+describe('caixinhas', () => {
+  it('guardar, mover e gastar', () => {
+    const cx = [{ id: 's', nome: 'Sofá', meta: 1000, criado: '' }, { id: 'm', nome: 'Mesa', meta: 500, criado: '' }]
+    const mv = [
+      { id: '1', data: '2027-01-01', valor: 300, para: 's' },
+      { id: '2', data: '2027-01-02', valor: 100, de: 's', para: 'm' },
+      { id: '3', data: '2027-01-03', valor: 50, de: 'm' },
+    ]
+    expect(saldosCaixinhas(cx, mv)).toEqual({ s: 200, m: 50 })
   })
 })

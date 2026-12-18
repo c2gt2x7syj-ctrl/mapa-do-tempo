@@ -55,7 +55,8 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
   const apagarMarco = (id: string) => alterar((d) => ({ ...d, marcos: d.marcos.filter((x) => x.id !== id), lancamentos: d.lancamentos.map((l) => (l.marcoId === id ? { ...l, marcoId: undefined } : l)) }))
 
   return (
-    <div className="space-y-9">
+    <div className="grid gap-9 lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div className="space-y-9">
       <Hoje
         ciclo={ciclo} selecionado={selecionado} setSelecionado={setSelecionado} dados={dados}
         proximoCaixa={proximoCaixa}
@@ -89,6 +90,8 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
         )}
       </section>
 
+      </div>
+      <div className="space-y-9">
       <section aria-labelledby="t-prior">
         <div className="mb-3 flex items-end justify-between">
           <Titulo><span id="t-prior">Prioridades do ciclo</span></Titulo>
@@ -154,7 +157,7 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
       </section>
 
       <Ideias dados={dados} alterar={alterar} refIdeia={refIdeia} />
-
+      </div>
     </div>
   )
 }

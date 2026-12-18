@@ -36,7 +36,7 @@ export function Cabecalho({ ciclo, setCiclo, conta }: { ciclo: Ciclo; setCiclo: 
           <span className="flex items-center gap-2"><span className="etiqueta">{est.nome} · {pal.nome}</span>{conta}</span>
         </div>
 
-        <h1 className="mt-14 text-[clamp(2.3rem,10vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-marrom">
+        <h1 className="mt-14 max-w-3xl text-[clamp(2.3rem,10vw,3.4rem)] lg:mt-10 lg:text-[4rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-marrom">
           {FRASES[mes]}
         </h1>
 

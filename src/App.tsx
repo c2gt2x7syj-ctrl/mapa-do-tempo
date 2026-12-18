@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CalendarDays, Cloud, CloudOff, Download, GraduationCap, Lightbulb, LogOut, Minus, Plus, Upload, Wallet, X, CalendarPlus } from 'lucide-react'
+import { User, CalendarDays, Cloud, CloudOff, Download, GraduationCap, Lightbulb, LogOut, Minus, Plus, Upload, Wallet, X, CalendarPlus } from 'lucide-react'
 import { useConta, type EstadoSync } from './lib/useConta'
 import { URL_CRIAR_CONTA } from './lib/conta'
 import type { Area, Ciclo, Intencao, Painel } from './types'
@@ -62,7 +62,7 @@ export default function App() {
 
   return (
     <div className="fundo-mes min-h-screen" style={varsDoMes(parseCiclo(ciclo).mes) as React.CSSProperties}>
-    <div className="mx-auto max-w-3xl px-3 pb-32 pt-3">
+    <div className="mx-auto max-w-3xl px-3 pb-32 pt-3 lg:max-w-6xl lg:px-8 lg:pt-6">
       <Cabecalho ciclo={ciclo} setCiclo={setCiclo} conta={
         sessao
           ? <button onClick={() => document.getElementById('sua-conta')?.scrollIntoView({ behavior: 'smooth' })} className="grid h-9 w-9 place-items-center rounded-full bg-white text-[15px] font-bold text-marrom" aria-label={`Conta de ${sessao.nome ?? sessao.email}`}>{(sessao.nome ?? sessao.email).slice(0, 1).toUpperCase()}</button>
@@ -71,7 +71,7 @@ export default function App() {
 
       <main className="mt-8">
         {area === 'tempo' && <Tempo dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} irPara={irPara} />}
-        {area === 'caixa' && <Caixa dados={dados} alterar={alterar} ciclo={ciclo} intencao={intencao} />}
+        {area === 'caixa' && <Caixa dados={dados} alterar={alterar} ciclo={ciclo} setCiclo={setCiclo} intencao={intencao} />}
         {area === 'educativo' && <Educativo dados={dados} alterar={alterar} ciclo={ciclo} irPara={irPara} />}
       </main>
 
@@ -107,15 +107,22 @@ export default function App() {
         <p className="pt-4 font-display text-3xl uppercase text-marrom/80">ocupretar</p>
       </footer>
 
-      {/* menu flutuante no formato do Adesivos: botões redondos + pílula de criar em degradê */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Áreas">
-        {ABAS.slice(0, 2).map((a) => <BotaoArea key={a.id} {...a} ativo={area === a.id} onClick={() => irPara(a.id)} />)}
-        <button onClick={() => setCaptura(true)} aria-label="Anotar" className="flex h-[60px] items-center gap-3 rounded-full border-[3px] border-white pl-6 pr-1.5 text-[16px] font-bold text-marrom shadow-[var(--ocp-sombra-flutua)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
-          style={{ background: 'radial-gradient(60% 120% at 72% 50%, #ceff00 0%, transparent 70%), linear-gradient(90deg, #08c8ee 0%, #9ff2ff 35%, #ffd0e8 100%)' }}>
-          Anotar
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-white"><Plus size={20} /></span>
-        </button>
-        {ABAS.slice(2).map((a) => <BotaoArea key={a.id} {...a} ativo={area === a.id} onClick={() => irPara(a.id)} />)}
+      {/* menu no formato do Adesivos: barra creme brilhante, ícones em contorno, botão central lima e avatar na ponta */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Áreas">
+        <div className="flex h-[76px] w-full max-w-md items-center justify-between rounded-full border-2 border-white px-4 shadow-[0_18px_40px_-16px_rgb(84_20_44/.45)]"
+          style={{ background: 'radial-gradient(120% 140% at 50% 0%, #ffffff 0%, #f6f2e6 55%, #ece6d6 100%)' }}>
+          <BotaoArea {...ABAS[0]} ativo={area === 'tempo'} onClick={() => irPara('tempo')} />
+          <BotaoArea {...ABAS[1]} ativo={area === 'caixa'} onClick={() => irPara('caixa')} />
+          <button onClick={() => setCaptura(true)} aria-label="Anotar" className="grid h-[64px] w-[64px] place-items-center rounded-full border-4 border-white bg-lima text-marrom shadow-[0_8px_20px_-8px_rgb(120_150_0/.8)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+            <Plus size={28} strokeWidth={2.4} />
+          </button>
+          <BotaoArea {...ABAS[2]} ativo={area === 'educativo'} onClick={() => irPara('educativo')} />
+          <button onClick={() => sessao ? (document.getElementById('sua-conta')?.scrollIntoView({ behavior: 'smooth' })) : setEntrando(true)} aria-label={sessao ? `Sua conta: ${sessao.nome ?? sessao.email}` : 'Entrar'}
+            className="grid h-12 w-12 place-items-center rounded-full border-2 border-marrom text-[16px] font-bold text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
+            style={{ background: sessao ? 'var(--mes-suave)' : 'transparent' }}>
+            {sessao ? (sessao.nome ?? sessao.email).slice(0, 1).toUpperCase() : <User size={20} />}
+          </button>
+        </div>
       </nav>
 
       {entrando && <Entrar onFechar={() => setEntrando(false)} onEntrar={async (e, p) => { await fazerLogin(e, p); setEntrando(false) }} />}
@@ -164,8 +171,8 @@ function Bloco({ titulo, children, id, abertoInicial = false }: { titulo: string
 function BotaoArea({ nome, Icone, ativo, onClick }: { nome: string; Icone: typeof Wallet; ativo: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} aria-label={nome} aria-current={ativo ? 'page' : undefined}
-      className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full shadow-[var(--ocp-sombra-flutua)] transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${ativo ? 'mes-cheio ring-[3px] ring-white' : 'bg-marrom/55 text-creme backdrop-blur'}`}>
-      <Icone size={20} />
+      className={`grid h-12 w-12 place-items-center rounded-full text-marrom transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${ativo ? 'bg-[var(--mes-suave)]' : 'hover:bg-black/5'}`}>
+      <Icone size={24} strokeWidth={ativo ? 2.4 : 1.9} />
     </button>
   )
 }

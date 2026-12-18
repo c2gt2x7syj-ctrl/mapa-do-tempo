@@ -54,6 +54,29 @@ export interface Dados {
   lidos: string[]
   /** espaço de ideias: anotações rápidas */
   ideias: Ideia[]
+  /** metas de poupança do ano (ex.: 5, 10, 15 e 20 mil) e o que já estava guardado antes */
+  metas: { jaGuardado: number; valores: number[] }
+  /** caixinhas de objetivos (sofá, mesa…) */
+  caixinhas: Caixinha[]
+  /** dinheiro entrando, saindo ou mudando de caixinha */
+  movimentos: Movimento[]
+}
+
+export interface Caixinha {
+  id: string
+  nome: string
+  meta: number
+  criado: string
+}
+
+/** guardar: só `para`; gastar: só `de`; mover: `de` e `para` */
+export interface Movimento {
+  id: string
+  data: string // YYYY-MM-DD
+  valor: number
+  de?: string
+  para?: string
+  obs?: string
 }
 
 export interface Ideia {

@@ -48,7 +48,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       </div>
 
       {/* guia em destaque */}
-      <button onClick={() => abrir(destaque.id)} className="mes-cheio block w-full overflow-hidden rounded-[20px] text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+      <button onClick={() => abrir(destaque.id)} className="mes-cheio block w-full overflow-hidden rounded-[20px] text-left lg:max-w-3xl focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         <div className="p-5 pb-4">
           <p className="etiqueta mb-2">{dados.lidos.includes(destaque.id) ? 'Vale reler' : 'Comece por aqui'}</p>
           <h2 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">{destaque.titulo}</h2>
@@ -73,7 +73,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       {lista.length === 0 ? (
         <p className="text-sm text-marrom/70">{aba === 'lidos' ? 'Nenhum guia lido nesta trilha ainda.' : 'Nenhum guia nesta trilha.'}</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 lg:grid-cols-2">
           {lista.map((g) => {
             const lido = dados.lidos.includes(g.id)
             const cor = corTrilha(g.trilha)

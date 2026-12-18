@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Copy, Lock, LockOpen, Plus, Trash2, Unlock } from 'lucide-react'
 import { COR_TIPO_LANC, iconeCategoria, TIPOS_MARCO } from '../lib/catalogo'
+import { AnoEmNumeros, Caixinhas, Metas } from './Poupanca'
 import type { Ciclo, Dados, Intencao, Lancamento, StatusLanc, TipoLanc } from '../types'
 import { Titulo, Vazio } from '../components/ui'
 import { brl, dataNoCiclo, formatarData, hoje, lerValor, moverCiclo, novoId, nomeCiclo, statusFinal, TIPOS_LANC } from '../lib/util'
@@ -17,10 +18,11 @@ interface Props {
   dados: Dados
   alterar: (fn: (d: Dados) => Dados) => void
   ciclo: Ciclo
+  setCiclo: (c: Ciclo) => void
   intencao: Intencao
 }
 
-export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
+export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Props) {
   const refValor = useRef<HTMLInputElement>(null)
   const refTeto = useRef<HTMLInputElement>(null)
   const refFech = useRef<HTMLElement>(null)
@@ -60,7 +62,8 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
   const ordenados = [...doMes].sort((a, b) => b.data.localeCompare(a.data))
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-9 lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div className="space-y-9">
       {/* resumo em blocos */}
       <section aria-labelledby="c-res">
         <Titulo className="mb-3 capitalize"><span id="c-res">{nomeCiclo(ciclo)}</span></Titulo>
@@ -77,28 +80,6 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           <Contador dados={dados} />
         </div>
         <p className="mt-3 text-[12px] leading-snug text-marrom/65">Saldo livre é o que já entrou menos o que já saiu. Só conta o que aconteceu.</p>
-      </section>
-
-      {/* teto */}
-      <section aria-labelledby="c-teto">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <Titulo><span id="c-teto">Teto do mês</span></Titulo>
-          <button className="btn-claro" onClick={() => { setEditandoTeto((v) => !v); setTimeout(() => refTeto.current?.focus(), 60) }}>{teto ? 'Mudar teto' : 'Definir teto'}</button>
-        </div>
-        {editandoTeto && (
-          <FormTeto inputRef={refTeto} atual={teto} onSalvar={(v) => { alterar((d) => { const tetos = { ...d.tetos }; if (v > 0) tetos[ciclo] = v; else delete tetos[ciclo]; return { ...d, tetos } }); setEditandoTeto(false) }} />
-        )}
-        {teto ? (
-          <div className="cartao flex items-center gap-5">
-            <Anel teto={teto} variaveis={doMes.filter((l) => l.tipo === 'saida_variavel')} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold">{uso.nivel === 'estourou' ? `Passou ${brl(-uso.folga)} do teto. Acontece, anota o porquê.` : `Ainda cabem ${brl(uso.folga)}.`}</p>
-              <p className="mt-1 text-sm text-marrom/65">Vale pro que varia: mercado, rolê, transporte. {uso.nivel === 'atencao' ? 'Já passou de 80%, vai com calma.' : ''}</p>
-            </div>
-          </div>
-        ) : (
-          !editandoTeto && <Vazio>Sem teto definido neste ciclo. O teto vale para as saídas variáveis (mercado, lazer, transporte…), não para as fixas.</Vazio>
-        )}
       </section>
 
       {/* lançamentos */}
@@ -146,6 +127,34 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
         <Titulo className="mb-3"><span id="c-fech">Fechamento do ciclo</span></Titulo>
         <Fechamento ciclo={ciclo} doMes={doMes} fechamento={fechamento} onFechar={(nota) => alterar((d) => ({ ...d, fechamentos: { ...d.fechamentos, [ciclo]: { fechadoEm: hoje(), nota } } }))} onReabrir={() => alterar((d) => { const f = { ...d.fechamentos }; delete f[ciclo]; return { ...d, fechamentos: f } })} />
       </section>
+      </div>
+      <div className="space-y-9">
+      {/* teto */}
+      <section aria-labelledby="c-teto">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <Titulo><span id="c-teto">Teto do mês</span></Titulo>
+          <button className="btn-claro" onClick={() => { setEditandoTeto((v) => !v); setTimeout(() => refTeto.current?.focus(), 60) }}>{teto ? 'Mudar teto' : 'Definir teto'}</button>
+        </div>
+        {editandoTeto && (
+          <FormTeto inputRef={refTeto} atual={teto} onSalvar={(v) => { alterar((d) => { const tetos = { ...d.tetos }; if (v > 0) tetos[ciclo] = v; else delete tetos[ciclo]; return { ...d, tetos } }); setEditandoTeto(false) }} />
+        )}
+        {teto ? (
+          <div className="cartao flex items-center gap-5">
+            <Anel teto={teto} variaveis={doMes.filter((l) => l.tipo === 'saida_variavel')} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold">{uso.nivel === 'estourou' ? `Passou ${brl(-uso.folga)} do teto. Acontece, anota o porquê.` : `Ainda cabem ${brl(uso.folga)}.`}</p>
+              <p className="mt-1 text-sm text-marrom/65">Vale pro que varia: mercado, rolê, transporte. {uso.nivel === 'atencao' ? 'Já passou de 80%, vai com calma.' : ''}</p>
+            </div>
+          </div>
+        ) : (
+          !editandoTeto && <Vazio>Sem teto definido neste ciclo. O teto vale para as saídas variáveis (mercado, lazer, transporte…), não para as fixas.</Vazio>
+        )}
+      </section>
+
+      <Metas dados={dados} alterar={alterar} ciclo={ciclo} />
+      <Caixinhas dados={dados} alterar={alterar} />
+      <AnoEmNumeros dados={dados} ciclo={ciclo} setCiclo={setCiclo} />
+      </div>
     </div>
   )
 }
