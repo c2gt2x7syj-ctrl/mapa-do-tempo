@@ -50,7 +50,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       {/* guia em destaque */}
       <button onClick={() => abrir(destaque.id)} className="mes-cheio block w-full overflow-hidden rounded-[20px] text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         <div className="p-5 pb-4">
-          <p className="etiqueta mb-2">{dados.lidos.includes(destaque.id) ? 'Para reler' : 'Comece por este'}</p>
+          <p className="etiqueta mb-2">{dados.lidos.includes(destaque.id) ? 'Vale reler' : 'Comece por aqui'}</p>
           <h2 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">{destaque.titulo}</h2>
         </div>
         <p className="px-5 text-[15px] leading-relaxed opacity-85">{destaque.gancho}</p>

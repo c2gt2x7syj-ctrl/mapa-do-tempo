@@ -68,7 +68,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           <div className="mes-cheio col-span-2 rounded-[20px] p-5">
             <p className="mono text-[11px] opacity-70">Saldo livre</p>
             <p className={`font-display text-[52px] leading-none `}>{brl(resumo.saldoLivre)}</p>
-            <p className="mt-2 text-sm opacity-80">previsto até o fim do mês: <b>{brl(resumo.saldoPrevisto)}</b></p>
+            <p className="mt-2 text-sm opacity-80">se tudo correr como previsto: <b>{brl(resumo.saldoPrevisto)}</b></p>
           </div>
           <Bloco rotulo="Entradas" valor={resumo.entradasRec} sub={`de ${brl(resumo.entradasPrev)} previstas`} cor={COR_TIPO_LANC.entrada} />
           <Bloco rotulo="Reserva / imposto" valor={resumo.reservas.total} sub={`${brl(resumo.reservas.pago)} guardados`} cor={COR_TIPO_LANC.reserva} />
@@ -76,7 +76,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           <Bloco rotulo="Saídas variáveis" valor={gastoVar} sub={`${brl(resumo.variaveis.pago)} pagas`} cor={COR_TIPO_LANC.saida_variavel} />
           <Contador dados={dados} />
         </div>
-        <p className="mt-3 text-[12px] leading-snug text-marrom/65">Saldo livre = o que já entrou menos o que já saiu (saídas e reservas pagas).</p>
+        <p className="mt-3 text-[12px] leading-snug text-marrom/65">Saldo livre é o que já entrou menos o que já saiu. Só conta o que aconteceu.</p>
       </section>
 
       {/* teto */}
@@ -92,8 +92,8 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           <div className="cartao flex items-center gap-5">
             <Anel teto={teto} variaveis={doMes.filter((l) => l.tipo === 'saida_variavel')} />
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold">{uso.nivel === 'estourou' ? `Passou ${brl(-uso.folga)} do teto.` : `Ainda cabem ${brl(uso.folga)}.`}</p>
-              <p className="mt-1 text-sm text-marrom/65">Vale para as saídas variáveis. {uso.nivel === 'atencao' ? 'Já passou de 80%.' : ''}</p>
+              <p className="text-[15px] font-semibold">{uso.nivel === 'estourou' ? `Passou ${brl(-uso.folga)} do teto. Acontece, anota o porquê.` : `Ainda cabem ${brl(uso.folga)}.`}</p>
+              <p className="mt-1 text-sm text-marrom/65">Vale pro que varia: mercado, rolê, transporte. {uso.nivel === 'atencao' ? 'Já passou de 80%, vai com calma.' : ''}</p>
             </div>
           </div>
         ) : (
@@ -180,7 +180,7 @@ function Contador({ dados }: { dados: Dados }) {
           </p>
         </div>
       ) : (
-        <p className="mt-1 text-sm text-creme/70">Nenhum marco que mexe no caixa pela frente. Marque impostos e vencimentos no Tempo.</p>
+        <p className="mt-1 text-sm text-creme/70">Nenhum boleto à vista. Marque impostos e vencimentos no Tempo e eles aparecem aqui.</p>
       )}
     </div>
   )

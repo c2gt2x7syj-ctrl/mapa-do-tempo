@@ -70,7 +70,7 @@ export default function App() {
       <footer className="mt-14 space-y-2">
         {erroSalvar && <p className="rounded-[18px] bg-laranja/15 p-3 text-sm font-semibold text-laranja" role="alert">Não consegui salvar neste navegador (armazenamento cheio ou bloqueado). Baixe o backup agora.</p>}
         <Bloco titulo="Seus dados">
-          <p className="mb-3 text-sm text-marrom/75">Tudo fica só neste navegador, sem conta e sem servidor. Baixe um backup de vez em quando; o mesmo arquivo leva tudo para outro aparelho.</p>
+          <p className="mb-3 text-sm text-marrom/75">Tudo fica só neste navegador: sem conta, sem servidor. Baixe um backup de vez em quando; o mesmo arquivo leva tudo pra outro aparelho.</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-claro" onClick={() => { exportarJson(dados); setMsgBackup('Backup baixado.') }}><Download size={16} /> Exportar backup</button>
             <button className="btn-claro" onClick={() => refArquivo.current?.click()}><Upload size={16} /> Importar backup</button>
@@ -79,7 +79,7 @@ export default function App() {
           <p className="mt-2 min-h-[1.2em] text-sm" role="status">{msgBackup}</p>
         </Bloco>
         <Bloco titulo="Sobre o Mapa do Tempo">
-          <p className="text-sm text-marrom/75">O calendário da Ocupretar para organizar sem pressionar: tempo, caixa e um educativo gratuito. Da mesma família do Adesivos Ocupretar e do Radar Clip.</p>
+          <p className="text-sm text-marrom/75">O calendário da Ocupretar pra organizar sem se cobrar: tempo, dinheiro e um educativo gratuito. Mesma família do Adesivos Ocupretar e do Radar Clip.</p>
         </Bloco>
         <p className="pt-4 font-display text-3xl uppercase text-marrom/80">ocupretar</p>
       </footer>
@@ -99,7 +99,7 @@ export default function App() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgb(40_20_5/.5)]" onClick={(e) => { if (e.target === e.currentTarget) setCaptura(false) }} onKeyDown={(e) => { if (e.key === 'Escape') setCaptura(false) }}>
           <div role="dialog" aria-modal="true" aria-label="Adicionar rápido" className="w-full max-w-md rounded-t-[28px] bg-creme p-5 pb-[max(20px,env(safe-area-inset-bottom))]">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-extrabold">O que você quer anotar?</h2>
+              <h2 className="text-xl font-extrabold">O que vai anotar?</h2>
               <button className="btn-mini !px-2" aria-label="Fechar" autoFocus onClick={() => setCaptura(false)}><X size={18} /></button>
             </div>
             <div className="grid grid-cols-3 gap-2">

@@ -3,9 +3,7 @@ import { ArrowRight, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet, X } 
 import type { Area, Ciclo, Dados, Forma, Intencao, Marco, Painel as PainelId, TipoMarco } from '../types'
 import { Painel, Simbolo, Titulo, Vazio } from '../components/ui'
 import { linhasDoCiclo } from '../lib/season'
-import { resumoDoCiclo } from '../lib/finance'
 import { TIPOS_MARCO } from '../lib/catalogo'
-import { PALETAS } from '../lib/meses'
 import { brl, dataNoCiclo, DIAS_SEMANA, diaDe, diasNoMes, FORMAS, hoje, iso, MESES, novoId, parseCiclo, primeiroDiaSemana, proximaForma } from '../lib/util'
 
 const MEXE_NO_CAIXA: TipoMarco[] = ['imposto', 'vencimento', 'viagem', 'lancamento']
@@ -23,8 +21,8 @@ interface Props {
 const dataDe = (s: string) => { const [a, m, d] = s.split('-').map(Number); return new Date(a, m - 1, d) }
 const diasAte = (s: string) => Math.round((dataDe(s).getTime() - dataDe(hoje()).getTime()) / 86400000)
 
-export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPara }: Props) {
-  const { ano, mes } = parseCiclo(ciclo)
+export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props) {
+  const { mes } = parseCiclo(ciclo)
   const moldura = useMemo(() => linhasDoCiclo(mes, 0.5, 3, 0.45), [mes])
   const hojeIso = hoje()
   const [selecionado, setSelecionado] = useState<string>(hojeIso.startsWith(ciclo) ? hojeIso : dataNoCiclo(ciclo, 1))
@@ -119,7 +117,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
         {prioridades.length < 3 ? (
           <NovaPrioridade inputRef={refPrior} restante={3 - prioridades.length} onAdd={(texto, forma) => alterar((d) => ({ ...d, prioridades: [...d.prioridades, { id: novoId(), ciclo, texto, forma, feito: false }] }))} />
         ) : (
-          <p className="mt-2 text-sm text-marrom/70">Três é o limite do ciclo. Para entrar outra, uma precisa sair.</p>
+          <p className="mt-2 text-sm text-marrom/70">Três é o teto. Pra entrar uma, outra sai.</p>
         )}
       </section>
 
@@ -132,7 +130,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
         </div>
         {formMarco && <FormMarco inputRef={refTituloMarco} ciclo={ciclo} dataInicial={selecionado} onSalvar={(m) => { alterar((d) => ({ ...d, marcos: [...d.marcos, m] })); setFormMarco(false) }} />}
         {marcosDoMes.length === 0 ? (
-          !formMarco && <Vazio>Nada marcado neste ciclo. Projeto, lançamento, viagem, pausa, imposto ou vencimento: o que tem data e pesa no mês entra aqui.</Vazio>
+          !formMarco && <Vazio>Nada marcado ainda. Se tem data e pesa no mês, entra aqui: entrega, boleto, viagem, folga.</Vazio>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {marcosDoMes.map((m) => {
@@ -143,7 +141,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
                   <span className="mono mb-2 inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-[11px]" style={{ background: 'rgb(255 255 255 / .28)' }}><t.Icone size={12} /> {t.nome}</span>
                   <h3 className={`pr-8 text-[19px] font-bold leading-tight ${m.feito ? 'line-through' : ''}`}>{m.titulo}</h3>
                   <p className="mt-1 text-sm opacity-85">{diaDe(m.data)} de {MESES[Number(m.data.slice(5, 7)) - 1]}</p>
-                  {m.impactaCaixa && <p className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold"><Coins size={13} /> mexe no caixa{v > 0 ? ` · ${brl(v)}` : ''}</p>}
+                  {m.impactaCaixa && <p className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold"><Coins size={13} /> mexe no bolso{v > 0 ? ` · ${brl(v)}` : ''}</p>}
                   <div className="absolute right-1.5 top-1.5 flex flex-col">
                     <button className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/10" aria-pressed={!!m.feito} aria-label={m.feito ? `Reabrir ${m.titulo}` : `Concluir ${m.titulo}`} onClick={() => alternarFeito(m.id)}><Check size={16} /></button>
                     <button className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/10" aria-label={`Apagar ${m.titulo}`} onClick={() => apagarMarco(m.id)}><Trash2 size={15} /></button>
@@ -157,25 +155,6 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
 
       <Ideias dados={dados} alterar={alterar} refIdeia={refIdeia} />
 
-      <section aria-labelledby="t-ano">
-        <Titulo className="mb-3"><span id="t-ano">O ano</span></Titulo>
-        <div className="grid grid-cols-2 gap-3">
-          {Array.from({ length: 12 }, (_, m) => {
-            const c = `${ano}-${String(m + 1).padStart(2, '0')}`
-            const cor = PALETAS[m].forte
-            const tinta = PALETAS[m].tinta
-            const lanc = dados.lancamentos.filter((l) => l.data.startsWith(c))
-            const marcados = new Set(dados.marcos.filter((x) => x.data.startsWith(c)).map((x) => diaDe(x.data)))
-            return (
-              <button key={c} onClick={() => { setCiclo(c); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-current={c === ciclo ? 'date' : undefined} aria-label={`${MESES[m]}: ${marcados.size} dias com marco`} className={`rounded-[20px] p-3 text-left transition active:scale-[.98] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${c === ciclo ? 'ring-[3px] ring-marrom ring-offset-2 ring-offset-creme' : ''}`} style={{ background: cor, color: tinta }}>
-                <span className="mb-1 block text-center text-[15px] font-bold capitalize">{MESES[m]}</span>
-                <MiniMes ciclo={c} marcados={marcados} hojeIso={hojeIso} />
-                {lanc.length > 0 && <span className="mono mt-1 block text-center text-[10px] opacity-85">saldo {brl(resumoDoCiclo(lanc).saldoLivre)}</span>}
-              </button>
-            )
-          })}
-        </div>
-      </section>
     </div>
   )
 }
@@ -219,9 +198,9 @@ function Hoje({ ciclo, selecionado, setSelecionado, dados, proximoCaixa, atalhos
       {proximoCaixa && T && (
         <div className="flex items-center gap-4 rounded-[20px] bg-cinza p-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[17px] font-bold leading-snug">{dias === 0 ? 'Hoje' : dias === 1 ? 'Amanhã' : `Em ${dias} dias`}: {proximoCaixa.titulo}</p>
-            <p className="mt-0.5 text-sm text-marrom/75">É um marco que mexe no caixa. Já está lançado?</p>
-            <button className="btn mt-3 !min-h-[42px] !rounded-full !px-5 text-sm" onClick={onLancar}>Lançar no caixa</button>
+            <p className="text-[17px] font-bold leading-snug">{proximoCaixa.titulo} {dias === 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : `chega em ${dias} dias`}</p>
+            <p className="mt-0.5 text-sm text-marrom/75">Esse mexe no bolso. Já entrou no caixa?</p>
+            <button className="btn mt-3 !min-h-[42px] !rounded-full !px-5 text-sm" onClick={onLancar}>Lançar agora</button>
           </div>
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full text-white" style={{ background: T.cor }}><T.Icone size={28} /></span>
         </div>
@@ -276,7 +255,7 @@ function Legenda() {
   return (
     <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-marrom/10 pt-3 text-[11px] text-marrom/75">
       {FORMAS.map((f) => <span key={f.id} className="inline-flex items-center gap-1"><Simbolo forma={f.id} tam={11} /> {f.nome}</span>)}
-      <span className="text-marrom/50">· toque no símbolo para pintar o dia</span>
+      <span className="text-marrom/50">· toque no símbolo pra dar o tom do dia</span>
     </div>
   )
 }
@@ -285,7 +264,7 @@ function ListaDoMes({ ciclo, dados, onFeito, onNovo }: { ciclo: Ciclo; dados: Da
   const { mes } = parseCiclo(ciclo)
   const hojeIso = hoje()
   const dias = Array.from({ length: diasNoMes(ciclo) }, (_, i) => dataNoCiclo(ciclo, i + 1)).filter((k) => dados.marcos.some((m) => m.data === k) || dados.dias[k])
-  if (dias.length === 0) return <Vazio>Nenhum dia com marco ou tom neste mês. <button className="link" onClick={onNovo}>Marcar o primeiro</button></Vazio>
+  if (dias.length === 0) return <Vazio>Mês sem marcas por enquanto. <button className="link" onClick={onNovo}>Marcar a primeira</button></Vazio>
   return (
     <div className="cartao space-y-6">
       {dias.map((k) => {
@@ -319,18 +298,6 @@ function ListaDoMes({ ciclo, dados, onFeito, onNovo }: { ciclo: Ciclo; dados: Da
   )
 }
 
-function MiniMes({ ciclo, marcados, hojeIso }: { ciclo: Ciclo; marcados: Set<number>; hojeIso: string }) {
-  const cel: (number | null)[] = [...Array(primeiroDiaSemana(ciclo)).fill(null), ...Array.from({ length: diasNoMes(ciclo) }, (_, i) => i + 1)]
-  return (
-    <span className="grid grid-cols-7 gap-y-0.5 text-center text-[9px] font-semibold leading-[15px]" aria-hidden="true">
-      {DIAS_SEMANA.map((d) => <span key={d} className="opacity-60">{d[0]}</span>)}
-      {cel.map((d, i) => d === null ? <span key={i} /> : (
-        <span key={i} className={`mx-auto grid h-[15px] w-[15px] place-items-center rounded-full ${dataNoCiclo(ciclo, d) === hojeIso ? 'bg-[#fff8ea] text-marrom' : marcados.has(d) ? 'ring-1 ring-current' : ''}`}>{d}</span>
-      ))}
-    </span>
-  )
-}
-
 function Ideias({ dados, alterar, refIdeia }: { dados: Dados; alterar: (fn: (d: Dados) => Dados) => void; refIdeia: React.RefObject<HTMLTextAreaElement> }) {
   const [texto, setTexto] = useState('')
   const ideias = [...dados.ideias].sort((a, b) => b.criado.localeCompare(a.criado))
@@ -343,11 +310,11 @@ function Ideias({ dados, alterar, refIdeia }: { dados: Dados; alterar: (fn: (d: 
       <div className="cartao">
         <form className="flex items-end gap-2 rounded-[18px] bg-white p-2" onSubmit={(e) => { e.preventDefault(); salvar() }}>
           <label htmlFor="nova-ideia" className="sr-only">Nova ideia</label>
-          <textarea id="nova-ideia" ref={refIdeia} rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }} placeholder="Anotar uma ideia…" maxLength={400} className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] outline-none placeholder:text-marrom/40" />
+          <textarea id="nova-ideia" ref={refIdeia} rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }} placeholder="Solta a ideia…" maxLength={400} className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] outline-none placeholder:text-marrom/40" />
           <button type="submit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-marrom text-creme disabled:opacity-30" disabled={!texto.trim()} aria-label="Salvar ideia"><ArrowRight size={18} /></button>
         </form>
         {ideias.length === 0 ? (
-          <p className="px-1 pt-4 text-sm text-marrom/65">Tire da cabeça sem decidir nada agora. Depois, o que tiver data vira marco.</p>
+          <p className="px-1 pt-4 text-sm text-marrom/65">Joga aqui o que tá rodando na cabeça. Decidir fica pra depois.</p>
         ) : (
           <ol className="relative mt-4 space-y-4 pl-2">
             <span className="absolute bottom-2 left-[30px] top-2 border-l border-dashed border-marrom/25" aria-hidden="true" />
@@ -401,7 +368,7 @@ function NovaPrioridade({ onAdd, restante, inputRef }: { onAdd: (texto: string, 
   return (
     <form className="mt-3 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const t = texto.trim(); if (!t) return; onAdd(t, forma); setTexto('') }}>
       <label className="sr-only" htmlFor="nova-prior">Nova prioridade</label>
-      <input id="nova-prior" ref={inputRef} className="campo min-w-0 flex-1" placeholder={`O que pesa neste ciclo? (mais ${restante})`} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={90} />
+      <input id="nova-prior" ref={inputRef} className="campo min-w-0 flex-1" placeholder={restante === 3 ? 'O que mais pesa este mês?' : `E o que mais? (cabem ${restante})`} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={90} />
       <button type="button" className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[14px] bg-white" aria-label={`Tom: ${FORMAS.find((f) => f.id === forma)!.nome}. Toque para mudar`} onClick={() => setForma(proximaForma(forma) ?? 'circulo')}>
         <Simbolo forma={forma} tam={20} />
       </button>
@@ -424,8 +391,8 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
       onSalvar({ id: novoId(), titulo: titulo.trim(), data, tipo, impactaCaixa: caixa })
     }}>
       <div>
-        <label className="rotulo" htmlFor="m-tit">O que é</label>
-        <input id="m-tit" ref={inputRef} className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="ex.: entrega do projeto, DAS do MEI, viagem" maxLength={80} />
+        <label className="rotulo" htmlFor="m-tit">Nome</label>
+        <input id="m-tit" ref={inputRef} className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Entrega, DAS do MEI, viagem…" maxLength={80} />
       </div>
       <div>
         <span className="rotulo">Tipo</span>
@@ -444,7 +411,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
       </div>
       <label className="flex items-center gap-3 rounded-[14px] bg-white p-3 text-sm">
         <input type="checkbox" className="h-5 w-5 accent-laranja" checked={caixa} onChange={(e) => setCaixa(e.target.checked)} />
-        Esse marco mexe no caixa (entra ou sai dinheiro por causa dele)
+        Mexe no bolso (entra ou sai dinheiro por causa dele)
       </label>
       {msg && <p className="text-sm text-laranja" role="alert">{msg}</p>}
       <button className="btn btn-largo" type="submit">Salvar marco</button>
@@ -454,13 +421,13 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
 
 function Comecar({ onMarco, onPrior, onCaixa }: { onMarco: () => void; onPrior: () => void; onCaixa: () => void }) {
   const passos = [
-    { n: '1', t: 'Marque o que já tem data', d: 'Entrega, vencimento, viagem.', b: 'Marco', f: onMarco },
-    { n: '2', t: 'Escolha até três prioridades', d: 'O que mais pesa neste ciclo.', b: 'Escolher', f: onPrior },
-    { n: '3', t: 'Lance o que entrou e saiu', d: 'O saldo livre aparece sozinho.', b: 'Caixa', f: onCaixa },
+    { n: '1', t: 'Marque o que tem data', d: 'Entrega, boleto, viagem. Só o que tem dia.', b: 'Marco', f: onMarco },
+    { n: '2', t: 'Escolha até três prioridades', d: 'O resto pode esperar. De verdade.', b: 'Escolher', f: onPrior },
+    { n: '3', t: 'Anote o que entra e o que sai', d: 'O saldo livre se faz sozinho.', b: 'Caixa', f: onCaixa },
   ]
   return (
     <section aria-labelledby="t-comecar">
-      <h2 id="t-comecar" className="titulo mb-3 text-2xl">Comece por aqui</h2>
+      <h2 id="t-comecar" className="titulo mb-3 text-2xl">Três passos e o mês ganha forma</h2>
       <ol className="space-y-2">
         {passos.map((p) => (
           <li key={p.n}>

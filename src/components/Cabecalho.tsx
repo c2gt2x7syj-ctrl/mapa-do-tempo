@@ -4,13 +4,21 @@ import { estacaoDoMes } from '../lib/season'
 import { PALETAS, paletaDoMes } from '../lib/meses'
 import { moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
 
-/** frase de abertura por estação, no tom editorial da Ocupretar */
-const FRASES: Record<string, string> = {
-  Verão: 'Muita energia. Escolha onde gastar.',
-  Outono: 'Hora de colher e deixar ir.',
-  Inverno: 'Menos ruído, mais raiz.',
-  Primavera: 'O que começa agora pode ser leve.',
-}
+/** frase de abertura de cada mês: curta, com respiro e um pé no bolso */
+const FRASES = [
+  'Página em branco. Sem pressa de encher.',
+  'O Carnaval passa. A fatura chega.',
+  'Agora sim: o ano começou.',
+  'Colhe o que deu. Anota o que falta.',
+  'Nem toda pressa é sua.',
+  'Pula a fogueira, não o boleto.',
+  'Metade do ano. Respira antes da outra.',
+  'Mês comprido pede passo curto.',
+  'Primeiro broto. Rega e espera.',
+  'Florescer dá trabalho. E vale.',
+  'Ainda dá tempo. Só não dá pra tudo.',
+  'Fecha o ano antes que ele te feche.',
+]
 
 export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void }) {
   const { ano, mes } = parseCiclo(ciclo)
@@ -28,7 +36,7 @@ export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Cic
         </div>
 
         <h1 className="mt-14 text-[clamp(2.3rem,10vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-marrom">
-          {FRASES[est.nome]}
+          {FRASES[mes]}
         </h1>
 
         <div className="mt-6 flex items-center gap-2">
