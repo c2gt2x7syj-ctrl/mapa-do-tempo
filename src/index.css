@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: #f5eedc; }
+body { font-family: Poppins, system-ui, sans-serif; color: #683c11; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+
+@layer components {
+  .titulo { @apply font-display uppercase leading-[0.95] tracking-tight text-marrom; }
+  .campo { @apply w-full rounded-lg border-2 border-marrom/30 bg-white/70 px-3 py-2.5 text-[15px] text-marrom placeholder:text-marrom/40 focus:border-marrom focus:outline-none; }
+  .rotulo { @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-marrom/70; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-marrom px-5 py-2 text-sm font-semibold text-creme transition active:scale-[.98] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-azul; }
+  .btn-claro { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border-2 border-marrom/40 bg-transparent px-4 py-2 text-sm font-semibold text-marrom transition hover:border-marrom focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-azul; }
+  .btn-mini { @apply inline-flex min-h-[36px] items-center gap-1 rounded-full px-3 text-xs font-semibold text-marrom/80 hover:bg-marrom/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

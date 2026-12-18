@@ -1,0 +1,70 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Dados } from '../types'
+import { validarDados } from './util'
+
+const CHAVE = 'mapa-do-tempo:v1'
+
+export const dadosVazios = (): Dados => ({
+  versao: 1,
+  marcos: [],
+  prioridades: [],
+  dias: {},
+  lancamentos: [],
+  tetos: {},
+  fechamentos: {},
+  lidos: [],
+})
+
+function carregar(): Dados {
+  try {
+    const bruto = localStorage.getItem(CHAVE)
+    if (!bruto) return dadosVazios()
+    const x = JSON.parse(bruto)
+    return validarDados(x) ? x : dadosVazios()
+  } catch {
+    return dadosVazios()
+  }
+}
+
+/** estado único do app, salvo no localStorage a cada mudança */
+export function useDados() {
+  const [dados, setDados] = useState<Dados>(carregar)
+  const [erroSalvar, setErroSalvar] = useState(false)
+  const primeira = useRef(true)
+
+  useEffect(() => {
+    if (primeira.current) {
+      primeira.current = false
+      return
+    }
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(dados))
+      setErroSalvar(false)
+    } catch {
+      setErroSalvar(true)
+    }
+  }, [dados])
+
+  const alterar = useCallback((fn: (d: Dados) => Dados) => setDados((d) => fn(d)), [])
+  const substituir = useCallback((d: Dados) => setDados(d), [])
+  return { dados, alterar, substituir, erroSalvar }
+}
+
+export function exportarJson(d: Dados) {
+  const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `mapa-do-tempo-backup-${new Date().toISOString().slice(0, 10)}.json`
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export async function lerBackup(arquivo: File): Promise<Dados> {
+  const texto = await arquivo.text()
+  const x = JSON.parse(texto)
+  if (!validarDados(x)) throw new Error('Esse arquivo não parece um backup do Mapa do Tempo.')
+  return x
+}

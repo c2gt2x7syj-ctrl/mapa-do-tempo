@@ -1,0 +1,87 @@
+export type Forma = 'circulo' | 'losango' | 'quadrado'
+export type Area = 'tempo' | 'caixa' | 'educativo'
+
+/** ciclo = mês no formato YYYY-MM */
+export type Ciclo = string
+
+export type TipoMarco = 'projeto' | 'lancamento' | 'viagem' | 'pausa' | 'imposto' | 'vencimento'
+
+export interface Marco {
+  id: string
+  titulo: string
+  data: string // YYYY-MM-DD
+  tipo: TipoMarco
+  impactaCaixa: boolean
+}
+
+export interface Prioridade {
+  id: string
+  ciclo: Ciclo
+  texto: string
+  forma: Forma
+  feito: boolean
+}
+
+export type TipoLanc = 'entrada' | 'saida_fixa' | 'saida_variavel' | 'reserva'
+export type StatusLanc = 'previsto' | 'pago' | 'recebido'
+
+export interface Lancamento {
+  id: string
+  tipo: TipoLanc
+  categoria: string
+  valor: number
+  data: string // YYYY-MM-DD
+  status: StatusLanc
+  marcoId?: string
+}
+
+export interface Fechamento {
+  fechadoEm: string
+  nota: string
+}
+
+export interface Dados {
+  versao: 1
+  marcos: Marco[]
+  prioridades: Prioridade[]
+  /** tom do dia: YYYY-MM-DD -> forma */
+  dias: Record<string, Forma>
+  lancamentos: Lancamento[]
+  tetos: Record<Ciclo, number>
+  fechamentos: Record<Ciclo, Fechamento>
+  /** guias marcados como lidos */
+  lidos: string[]
+}
+
+/** Intenção de navegação vinda de um botão de ação do Educativo */
+export type Painel =
+  | 'novo-lancamento'
+  | 'teto'
+  | 'fechamento'
+  | 'nova-prioridade'
+  | 'novo-marco'
+  | 'copiar-fixos'
+
+export interface Intencao {
+  area: Area
+  painel?: Painel
+  /** muda a cada clique para o efeito reagir mesmo repetindo o painel */
+  n: number
+}
+
+/** Catálogo de conteúdos. `acesso` fica previsto para a futura camada de cursos; a interface ainda não o usa. */
+export interface Guia {
+  id: string
+  trilha: string
+  titulo: string
+  gancho: string
+  corpo: Bloco[]
+  acao: { rotulo: string; area: Area; painel?: Painel }
+  acesso?: 'livre' | 'pago'
+}
+
+export type Bloco =
+  | { t: 'p'; texto: string }
+  | { t: 'h'; texto: string }
+  | { t: 'lista'; itens: string[] }
+  | { t: 'criterio'; texto: string }
