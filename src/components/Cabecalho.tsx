@@ -6,18 +6,18 @@ import { moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
 
 /** frase de abertura de cada mês: movimento sem pressão (verbo pra frente, nada de prazo, cobrança ou conta) */
 const FRASES = [
-  'Um passo por vez já é caminho.',
-  'Dança no seu ritmo. O ano acompanha.',
-  'O ano pega embalo. Vai junto, sem correr.',
-  'Colhe o que veio. Planta o que vem.',
-  'Devagar também chega.',
-  'Aquece por dentro e segue.',
-  'Meio do caminho. Bom lugar pra olhar a vista.',
-  'Raiz firme, passo tranquilo.',
-  'O que você regou começa a aparecer.',
-  'Cada coisa floresce no seu tempo.',
-  'Segue leve. O que importa já tá no mapa.',
-  'Olha o quanto você andou.',
+  'Só abre a página. Não precisa resolver o ano agora.',
+  'Se o embalo vier, vai. Se não vier, tudo bem.',
+  'O dia fica mais cheio. Guarda um canto só seu.',
+  'Repara no que ficou de pé sem precisar de força.',
+  'Um dia calmo por vez já basta.',
+  'Casa, chá, silêncio. Nada precisa ser urgente.',
+  'Pausa no meio do caminho. Só senta e olha.',
+  'Passa devagar. Você não precisa apressar o relógio.',
+  'O ar muda aos poucos. Vai junto sem forçar.',
+  'Cada coisa no seu tempo, inclusive você.',
+  'Deixa o resto pra depois. O que importa já tá aí.',
+  'Encosta, respira e guarda o que valeu.',
 ]
 
 export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void }) {
