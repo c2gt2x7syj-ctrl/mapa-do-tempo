@@ -91,7 +91,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button onClick={() => setCaptura(true)} aria-label="Adicionar rápido" className="grid h-[64px] w-[64px] shrink-0 place-items-center rounded-full bg-laranja text-white shadow-[0_14px_30px_-10px_rgb(232_78_27/.8)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+        <button onClick={() => setCaptura(true)} aria-label="Adicionar rápido" className="grid h-[64px] w-[64px] shrink-0 place-items-center rounded-full bg-lima text-marrom shadow-[0_14px_30px_-10px_rgb(150_180_20/.9)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
           <Plus size={28} strokeWidth={2.5} />
         </button>
       </nav>

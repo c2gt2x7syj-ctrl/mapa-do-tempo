@@ -93,7 +93,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
       <section aria-labelledby="t-prior">
         <div className="mb-3 flex items-end justify-between">
           <Titulo><span id="t-prior">Prioridades do ciclo</span></Titulo>
-          <span className="mono rounded-full bg-[#efe8d8] px-3 py-1 text-xs">{prioridades.length}/3</span>
+          <span className="mono rounded-full bg-pessego px-3 py-1 text-xs">{prioridades.length}/3</span>
         </div>
         <ol className="relative space-y-3 pl-9">
           {prioridades.length > 0 && <span className="absolute bottom-6 left-[13px] top-6 border-l-2 border-dotted border-marrom/25" aria-hidden="true" />}
@@ -340,7 +340,7 @@ function Ideias({ dados, alterar, refIdeia }: { dados: Dados; alterar: (fn: (d: 
     <section aria-labelledby="t-ideias">
       <Titulo className="mb-3"><span id="t-ideias">Espaço de ideias</span></Titulo>
       <div className="cartao">
-        <form className="flex items-end gap-2 rounded-[18px] bg-[#f3efe6] p-2" onSubmit={(e) => { e.preventDefault(); salvar() }}>
+        <form className="flex items-end gap-2 rounded-[18px] bg-pessego/60 p-2" onSubmit={(e) => { e.preventDefault(); salvar() }}>
           <label htmlFor="nova-ideia" className="sr-only">Nova ideia</label>
           <textarea id="nova-ideia" ref={refIdeia} rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salvar() } }} placeholder="Anotar uma ideia…" maxLength={400} className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] outline-none placeholder:text-marrom/40" />
           <button type="submit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-marrom text-creme disabled:opacity-30" disabled={!texto.trim()} aria-label="Salvar ideia"><ArrowRight size={18} /></button>
@@ -368,7 +368,7 @@ function Ideias({ dados, alterar, refIdeia }: { dados: Dados; alterar: (fn: (d: 
 
 function DiaSelecionado({ dia, marcos, tom, onTom, onNovoMarco, onFeito }: { dia: string; marcos: Marco[]; tom?: Forma; onTom: (f?: Forma) => void; onNovoMarco: () => void; onFeito: (id: string) => void }) {
   return (
-    <div className="mt-4 rounded-[18px] bg-[#f3efe6] p-3">
+    <div className="mt-4 rounded-[18px] bg-pessego/60 p-3">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-[15px] font-bold">{diaDe(dia)} de {MESES[Number(dia.slice(5, 7)) - 1]} · {DIA_LONGO[dataDe(dia).getDay()]}</p>
         <button className="btn-mini" onClick={onNovoMarco}><Plus size={14} /> marco</button>
@@ -401,7 +401,7 @@ function NovaPrioridade({ onAdd, restante, inputRef }: { onAdd: (texto: string, 
     <form className="mt-3 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const t = texto.trim(); if (!t) return; onAdd(t, forma); setTexto('') }}>
       <label className="sr-only" htmlFor="nova-prior">Nova prioridade</label>
       <input id="nova-prior" ref={inputRef} className="campo min-w-0 flex-1" placeholder={`O que pesa neste ciclo? (mais ${restante})`} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={90} />
-      <button type="button" className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[14px] bg-[#f3efe6]" aria-label={`Tom: ${FORMAS.find((f) => f.id === forma)!.nome}. Toque para mudar`} onClick={() => setForma(proximaForma(forma) ?? 'circulo')}>
+      <button type="button" className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[14px] bg-pessego/60" aria-label={`Tom: ${FORMAS.find((f) => f.id === forma)!.nome}. Toque para mudar`} onClick={() => setForma(proximaForma(forma) ?? 'circulo')}>
         <Simbolo forma={forma} tam={20} />
       </button>
       <button className="btn !px-4" type="submit" aria-label="Adicionar prioridade"><Plus size={18} /></button>
@@ -432,7 +432,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
           {(Object.keys(TIPOS_MARCO) as TipoMarco[]).map((k) => { const t = TIPOS_MARCO[k]; const on = tipo === k; return (
             <button type="button" key={k} role="radio" aria-checked={on} onClick={() => { setTipo(k); setCaixa(MEXE_NO_CAIXA.includes(k)) }}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
-              style={on ? { background: t.cor, color: t.tinta } : { background: '#f3efe6' }}>
+              style={on ? { background: t.cor, color: t.tinta } : { background: '#fde3cc99' }}>
               <t.Icone size={15} /> {t.nome}
             </button>
           ) })}
@@ -442,7 +442,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
         <label className="rotulo" htmlFor="m-data">Data</label>
         <input id="m-data" type="date" className="campo" value={data} onChange={(e) => setData(e.target.value)} />
       </div>
-      <label className="flex items-center gap-3 rounded-[14px] bg-[#f3efe6] p-3 text-sm">
+      <label className="flex items-center gap-3 rounded-[14px] bg-pessego/60 p-3 text-sm">
         <input type="checkbox" className="h-5 w-5 accent-laranja" checked={caixa} onChange={(e) => setCaixa(e.target.checked)} />
         Esse marco mexe no caixa (entra ou sai dinheiro por causa dele)
       </label>
@@ -459,14 +459,16 @@ function Comecar({ onMarco, onPrior, onCaixa }: { onMarco: () => void; onPrior: 
     { n: '3', t: 'Lance o que entrou e saiu', d: 'O saldo livre aparece sozinho.', b: 'Caixa', f: onCaixa },
   ]
   return (
-    <section aria-labelledby="t-comecar" className="rounded-[22px] bg-ouro/30 p-4">
+    <section aria-labelledby="t-comecar">
       <h2 id="t-comecar" className="titulo mb-3 text-2xl">Comece por aqui</h2>
-      <ol className="space-y-3">
+      <ol className="space-y-2">
         {passos.map((p) => (
-          <li key={p.n} className="flex items-center gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-marrom font-display text-lg text-creme">{p.n}</span>
-            <span className="min-w-0 flex-1 text-sm"><b className="block">{p.t}</b>{p.d}</span>
-            <button className="btn-claro shrink-0 !min-h-[40px] !bg-white !px-4" onClick={p.f}>{p.b}</button>
+          <li key={p.n}>
+            <button onClick={p.f} className="flex w-full items-center gap-3 rounded-[22px] bg-marrom p-3.5 text-left text-creme transition active:scale-[.99] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-lima text-lg font-black text-marrom">{p.n}</span>
+              <span className="min-w-0 flex-1 text-sm"><b className="block text-[16px]">{p.t}</b><span className="text-creme/75">{p.d}</span></span>
+              <ArrowRight size={18} className="shrink-0 text-lima" />
+            </button>
           </li>
         ))}
       </ol>

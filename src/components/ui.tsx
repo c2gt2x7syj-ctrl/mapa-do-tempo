@@ -14,12 +14,8 @@ export function Linhas({ cores, w = 6, children, className = '' }: { cores: stri
 }
 
 /** Painel com moldura em degradê sazonal e miolo creme */
-export function Painel({ cores, children, className = '' }: { cores: string[]; children: ReactNode; className?: string }) {
-  return (
-    <Linhas cores={cores} w={5} className={`rounded-[28px] [&>div]:rounded-[23px] [&>div>div]:rounded-[18px] ${className}`}>
-      <div className="rounded-[13px] bg-white p-4 sm:p-5">{children}</div>
-    </Linhas>
-  )
+export function Painel({ children, className = '' }: { cores?: string[]; children: ReactNode; className?: string }) {
+  return <div className={`cartao ${className}`}>{children}</div>
 }
 
 export function Simbolo({ forma, cheio = true, tam = 16 }: { forma: Forma; cheio?: boolean; tam?: number }) {
@@ -40,5 +36,5 @@ export function Titulo({ children, className = '' }: { children: ReactNode; clas
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-[var(--ocp-raio-campo)] bg-[#f3efe6] p-4 text-sm text-marrom/75">{children}</p>
+  return <p className="rounded-[22px] border-[1.5px] border-dashed border-marrom/20 p-4 text-sm text-marrom/70">{children}</p>
 }

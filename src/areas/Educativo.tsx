@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock } from 'lucide-react'
 import { tintaSobre } from '../lib/catalogo'
 import type { Area, Dados, Guia, Painel as PainelId } from '../types'
-import { Linhas } from '../components/ui'
 import { GUIAS, minutosDeLeitura, TRILHAS } from '../content/guias'
-import { corNoCiclo, linhasDoCiclo, posicaoNoCiclo } from '../lib/season'
+import { corNoCiclo } from '../lib/season'
 import { parseCiclo } from '../lib/util'
 import type { Ciclo } from '../types'
 
@@ -42,7 +41,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1" role="radiogroup" aria-label="Trilha">
         {[{ id: 'todas', nome: 'Todas' }, ...TRILHAS].map((t) => (
           <button key={t.id} role="radio" aria-checked={trilha === t.id} onClick={() => setTrilha(t.id)}
-            className={`min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${trilha === t.id ? 'bg-rosa text-white' : 'text-marrom/80 hover:bg-white'}`}>
+            className={`min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${trilha === t.id ? 'bg-marrom text-creme' : 'bg-pessego/70 text-marrom/80 hover:bg-pessego'}`}>
             {t.nome}
           </button>
         ))}
@@ -52,16 +51,14 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       <button onClick={() => abrir(destaque.id)} className="block w-full overflow-hidden rounded-[26px] bg-marrom text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         <div className="p-5 pb-4">
           <p className="mono text-[11px] text-ouro">{dados.lidos.includes(destaque.id) ? 'Para reler' : 'Comece por este'}</p>
-          <h2 className="mt-1 text-[30px] font-extrabold leading-[1.05] tracking-tight text-rosa">{destaque.titulo}</h2>
+          <h2 className="mt-1 text-[30px] font-black leading-[1.02] tracking-[-0.04em] text-creme">{destaque.titulo}</h2>
         </div>
-        <Linhas cores={linhasDoCiclo(mes, 0.5, 6, 0.3)} w={7} className="mx-3 rounded-[18px] [&_div]:rounded-[14px]">
-          <div className="grid min-h-[110px] place-items-center p-4" style={{ background: corNoCiclo(posicaoNoCiclo(mes) + 1.8) }}>
-            <p className="text-center text-[15px] font-semibold leading-snug" style={{ color: tintaSobre(corNoCiclo(posicaoNoCiclo(mes) + 1.8)) }}>{destaque.gancho}</p>
-          </div>
-        </Linhas>
-        <div className="flex items-center justify-between p-4 text-sm font-bold text-rosa">
+        <div className="mx-3 grid min-h-[110px] place-items-center rounded-[20px] p-4" style={{ background: 'linear-gradient(160deg, #9fd9ee 0%, #f7a6cd 50%, #f5d94a 100%)' }}>
+          <p className="text-center text-[15px] font-bold leading-snug text-marrom">{destaque.gancho}</p>
+        </div>
+        <div className="flex items-center justify-between p-4 text-sm font-bold text-creme">
           <span>{TRILHAS.find((t) => t.id === destaque.trilha)!.nome} · {minutosDeLeitura(destaque)} min</span>
-          <ArrowRight size={18} />
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-lima text-marrom"><ArrowRight size={18} /></span>
         </div>
       </button>
 
@@ -84,7 +81,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
             const cor = corTrilha(g.trilha)
             return (
               <li key={g.id}>
-                <button onClick={() => abrir(g.id)} className="flex w-full items-center gap-4 rounded-full bg-[#efe8d8] p-2 pr-5 text-left transition hover:bg-[#e8dfca] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+                <button onClick={() => abrir(g.id)} className="flex w-full items-center gap-4 rounded-full bg-white p-2 pr-5 shadow-[0_10px_26px_-20px_rgb(104_60_17/.6)] text-left transition hover:bg-pessego/40 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
                   <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full" style={{ background: cor, color: tintaSobre(cor) }}>
                     {lido ? <Check size={26} strokeWidth={2.5} /> : <BookOpen size={24} />}
                   </span>
