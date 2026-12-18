@@ -19,14 +19,14 @@ export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Cic
 
   return (
     <header>
-      <div className="relative overflow-hidden rounded-[32px] p-5 pb-6 shadow-[0_24px_50px_-28px_rgb(104_60_17/.6)]"
-        style={{ background: `radial-gradient(90% 70% at 100% 100%, ${corEstacao.replace(')', ' / .8)')} 0%, transparent 60%), linear-gradient(160deg, #9fd9ee 0%, #f7a6cd 48%, #f5d94a 100%)` }}>
+      <div className="relative overflow-hidden rounded-[32px] p-5 pb-6"
+        style={{ background: `radial-gradient(90% 70% at 100% 100%, ${corEstacao.replace(')', ' / .8)')} 0%, transparent 60%), linear-gradient(165deg, #8fdcf5 0%, #ff9fce 50%, #e9f75a 100%)` }}>
         <div className="flex items-center justify-between">
-          <span className="rounded-full bg-white px-3 py-1.5 text-[13px] font-extrabold text-marrom shadow-sm">OCP Mapa do Tempo</span>
-          <span className="rounded-full bg-marrom px-3 py-1.5 text-[12px] font-bold text-creme">{est.nome}</span>
+          <span className="rounded-[10px] bg-white px-2.5 py-1 text-[13px] font-bold text-marrom">OCP Mapa do Tempo</span>
+          <span className="etiqueta">{est.nome}</span>
         </div>
 
-        <h1 className="mt-14 text-[clamp(2.3rem,10vw,3.4rem)] font-black leading-[0.98] tracking-[-0.045em] text-marrom">
+        <h1 className="mt-14 text-[clamp(2.3rem,10vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-marrom">
           {FRASES[est.nome]}
         </h1>
 

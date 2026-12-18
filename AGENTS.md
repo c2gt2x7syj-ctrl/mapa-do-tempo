@@ -37,14 +37,16 @@ Português do Brasil, direto, sem tom de coach e sem jargão corporativo. Guias 
 ## Revezamento Claude e Codex
 Commits pequenos, uma ideia por commit, mensagem em português. Antes de começar, `git pull`. Não reescreva arquivos inteiros sem necessidade: mudanças cirúrgicas.
 
-## Família Ocupretar (Adesivos Ocupretar, Radar Clip, Mapa do Tempo)
-Mesmos controles e mesma usabilidade em todos. Use as classes do kit em `src/index.css`, nunca estilos soltos:
-- `.campo` (52 px, raio 16 px, branco com brilho azul), `.rotulo` acima do campo
-- `.btn` principal em pílula com brilho, `.btn-largo` nos formulários, `.btn-claro` secundário, `.link` sublinhado
-- `.abas` + `.aba` em pílula para escolhas exclusivas (selecionada = branca com sombra)
-- `.cartao`: branco, raio 26 px
-- Menu inferior flutuante e arredondado, como no Adesivos
-- Fonte de interface: Figtree
+## Família Ocupretar: sistema visual do Adesivos ("menos coisa, mais acabamento")
+Fonte: PDF "OCP Adesivos · redesenho" (dez/2026). Vale para todos os produtos Ocupretar.
+- Cores de função: creme `#fffef6` (fundo), cinza-claro `#f1f2ec` (caixas), ciano `#08c8ee` (ação), lima `#ceff00` (etiqueta), rosa `#ff8cc5` (borda, curtir). Texto: vinho `#54142c` no Adesivos; no Mapa do Tempo a tinta é o marrom do calendário `#683c11`.
+- Figtree. Título 28, seção 20, destaque 14, texto 12 (linha 1.5), apoio 11.
+- Botão principal = pílula ciano com brilho (`.btn`); secundário = pílula com borda rosa (`.btn-claro`); `.etiqueta` lima; `.filtro` com borda rosa e ativo cheio na cor escura; abas tipo "Seguindo/Descubra" com ativo rosa (`.abas` + `.aba`).
+- Campo: borda ciano, cantos 14. Cartões: cantos 20, fundo cinza-claro, sem sombra. Botões em pílula.
+- Espaço em passos de 4 (8, 12, 16, 20, 24). Toque mínimo de 44 px.
+- Uma cor de destaque por bloco, nunca três. Sem caixas dentro de caixas: separar com espaço ou linha.
+- Sombra só no que flutua (menu, mapa). Degradê só no topo (abertura) e na pílula de criar do menu.
+- Menu: botões redondos escuros por área + pílula central em degradê ciano/lima/rosa com "+" ("Postar" no Adesivos, "Anotar" aqui).
 
 ## Padrões vindos das referências (dez/2026)
 - Tempo abre com "Hoje": saudação, semana em pílulas verticais (ponto = marco, símbolo = tom), aviso do próximo marco que mexe no caixa e 4 atalhos.
@@ -52,4 +54,4 @@ Mesmos controles e mesma usabilidade em todos. Use as classes do kit em `src/ind
 - "O ano" = 12 mini-calendários na cor da estação.
 - Caixa: resumo em blocos, contador do próximo vencimento em fonte de pontos (Doto), teto como anel por categoria, campo rápido "Quanto saiu?" que abre o resto do formulário.
 - Educativo: trilhas em pílulas, guia em destaque escuro com degradê e seta verde-limão, abas grandes com contagem, guias em pílulas com legenda mono (IBM Plex Mono, classe `.mono`).
-- Botão verde-limão "+" ao lado do menu abre a captura rápida (gasto, marco, ideia).
+- Pílula "Anotar +" no centro do menu abre a captura rápida (gasto, marco, ideia).

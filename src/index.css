@@ -2,40 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body { background: #fffbf0; }
+html, body { background: #fffef6; }
 body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 
 /* ===== Kit de interface Ocupretar =====
-   Mesmo desenho de controles do Adesivos Ocupretar e do Radar Clip:
-   campos grandes e claros, botão principal largo e cheio, abas segmentadas,
-   links sublinhados, cartões claros sobre a identidade de cada produto. */
+   Segue o sistema visual do Adesivos Ocupretar ("menos coisa, mais acabamento"):
+   fundo creme, caixas cinza-claro, ação ciano, etiqueta lima, borda rosa.
+   Uma cor de destaque por bloco; sem caixas dentro de caixas; sombra só no que flutua.
+   Espaço em passos de 4. Cantos: 14 campos, 20 cartões, pílula nos botões. */
 :root {
-  --ocp-raio-campo: 14px;
-  --ocp-raio-botao: 16px;
-  --ocp-raio-cartao: 26px;
-  --ocp-altura: 52px;
-  --ocp-foco: 0 0 0 4px rgb(20 168 220 / .28);
+  --ocp-foco: 0 0 0 4px rgb(8 200 238 / .3);
+  --ocp-sombra-flutua: 0 16px 36px -14px rgb(84 20 44 / .45);
 }
 @layer components {
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
   .pontos { font-family: Doto, 'IBM Plex Mono', monospace; font-weight: 900; }
-  .titulo { @apply font-display font-black leading-[1.02] tracking-[-0.035em] text-marrom; }
-  .font-display { font-weight: 900; letter-spacing: -0.03em; }
-  .cartao { @apply bg-white p-4 shadow-[0_14px_34px_-22px_rgb(104_60_17/.55)] sm:p-5; border-radius: var(--ocp-raio-cartao); }
-  .campo { @apply w-full bg-white px-4 text-[16px] text-marrom placeholder:text-marrom/40 outline-none transition; min-height: var(--ocp-altura); border-radius: 16px; border: 1.5px solid #bfe8f6; box-shadow: 0 0 0 3px rgb(159 217 238 / .25); }
-  .campo:focus { border-color: #14a8dc; box-shadow: var(--ocp-foco); }
+  .titulo { @apply text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-marrom; }
+  .font-display { font-weight: 800; letter-spacing: -0.025em; }
+  .cartao { @apply bg-cinza p-4 sm:p-5; border-radius: 20px; }
+  .campo { @apply w-full bg-white px-4 text-[16px] text-marrom placeholder:text-marrom/40 outline-none transition; min-height: 52px; border-radius: 14px; border: 1.5px solid #08c8ee; }
+  .campo:focus { box-shadow: var(--ocp-foco); }
   textarea.campo { @apply py-3; }
   .rotulo { @apply mb-1.5 block text-sm font-semibold text-marrom; }
-  .btn { @apply inline-flex items-center justify-center gap-2 px-6 text-[15px] font-extrabold text-marrom transition active:scale-[.98] disabled:opacity-40; min-height: var(--ocp-altura); border-radius: 999px; background: radial-gradient(120% 140% at 50% 120%, #ffffff 0%, transparent 55%), linear-gradient(100deg, #9fd9ee, #14a8dc); box-shadow: 0 10px 26px -10px rgb(20 168 220 / .75), inset 0 1px 0 rgb(255 255 255 / .7); }
-  .btn-escuro { background: #683c11; color: #fffbf0; box-shadow: 0 10px 24px -12px rgb(104 60 17 / .8); }
+  /* botão principal: ciano com brilho, igual ao do Adesivos */
+  .btn { @apply inline-flex items-center justify-center gap-2 px-6 text-[15px] font-bold text-marrom transition active:scale-[.98] disabled:opacity-40; min-height: 52px; border-radius: 999px; background: radial-gradient(70% 120% at 50% 50%, #08c8ee 0%, #7fe3f7 70%, #e8fbff 100%); border: 2px solid #fff; box-shadow: 0 8px 24px -8px rgb(8 200 238 / .7); }
+  .btn-escuro { background: #683c11; color: #fffef6; border-color: #683c11; box-shadow: none; }
   .btn-largo { @apply w-full; }
-  .btn-claro { @apply inline-flex items-center justify-center gap-2 bg-pessego px-5 text-[15px] font-bold text-marrom transition hover:brightness-95 active:scale-[.98]; min-height: 48px; border-radius: 999px; }
-  .btn-mini { @apply inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 text-sm font-semibold text-marrom/80 hover:bg-marrom/10; }
+  /* secundário: pílula com borda rosa */
+  .btn-claro { @apply inline-flex items-center justify-center gap-2 bg-transparent px-5 text-[15px] font-semibold text-marrom transition hover:bg-rosinha/10 active:scale-[.98]; min-height: 48px; border-radius: 999px; border: 1.5px solid #ff8cc5; }
+  .btn-mini { @apply inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 text-sm font-semibold text-marrom/80 hover:bg-cinza; }
   .link { @apply font-semibold text-marrom underline decoration-[1.5px] underline-offset-4; }
-  .abas { @apply grid gap-1 bg-pessego/70 p-1; border-radius: 999px; }
-  .aba { @apply min-h-[44px] rounded-full px-2 text-sm font-bold text-marrom/65 transition; }
-  .aba[aria-checked="true"], .aba[aria-selected="true"], .aba[aria-pressed="true"] { @apply bg-white text-marrom shadow-[0_2px_8px_-2px_rgb(104_60_17/.35)]; }
-  .btn:focus-visible, .btn-claro:focus-visible, .btn-mini:focus-visible, .aba:focus-visible, .link:focus-visible { outline: none; box-shadow: var(--ocp-foco); }
+  .etiqueta { @apply inline-flex items-center gap-1 rounded-[8px] bg-lima px-2 py-0.5 text-[12px] font-semibold text-marrom; }
+  /* filtros e escolhas: trilho cinza, ativo em rosa (como Seguindo/Descubra) */
+  .abas { @apply grid gap-1 bg-cinza p-1; border-radius: 999px; }
+  .aba { @apply min-h-[44px] rounded-full px-2 text-sm font-semibold text-marrom/70 transition; }
+  .aba[aria-checked="true"], .aba[aria-selected="true"], .aba[aria-pressed="true"] { @apply bg-rosinha text-marrom; }
+  .filtro { @apply inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-[1.5px] border-rosinha px-3.5 text-sm font-semibold text-marrom transition; }
+  .filtro[aria-checked="true"] { @apply border-marrom bg-marrom text-creme; }
+  .btn:focus-visible, .btn-claro:focus-visible, .btn-mini:focus-visible, .aba:focus-visible, .filtro:focus-visible, .link:focus-visible { outline: none; box-shadow: var(--ocp-foco); }
 }
 
 @media (prefers-reduced-motion: reduce) {

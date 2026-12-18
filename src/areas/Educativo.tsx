@@ -41,21 +41,19 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1" role="radiogroup" aria-label="Trilha">
         {[{ id: 'todas', nome: 'Todas' }, ...TRILHAS].map((t) => (
           <button key={t.id} role="radio" aria-checked={trilha === t.id} onClick={() => setTrilha(t.id)}
-            className={`min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${trilha === t.id ? 'bg-marrom text-creme' : 'bg-pessego/70 text-marrom/80 hover:bg-pessego'}`}>
+            className="filtro shrink-0 whitespace-nowrap">
             {t.nome}
           </button>
         ))}
       </div>
 
       {/* guia em destaque */}
-      <button onClick={() => abrir(destaque.id)} className="block w-full overflow-hidden rounded-[26px] bg-marrom text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+      <button onClick={() => abrir(destaque.id)} className="block w-full overflow-hidden rounded-[20px] bg-marrom text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         <div className="p-5 pb-4">
-          <p className="mono text-[11px] text-ouro">{dados.lidos.includes(destaque.id) ? 'Para reler' : 'Comece por este'}</p>
-          <h2 className="mt-1 text-[30px] font-black leading-[1.02] tracking-[-0.04em] text-creme">{destaque.titulo}</h2>
+          <p className="etiqueta mb-2">{dados.lidos.includes(destaque.id) ? 'Para reler' : 'Comece por este'}</p>
+          <h2 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-creme">{destaque.titulo}</h2>
         </div>
-        <div className="mx-3 grid min-h-[110px] place-items-center rounded-[20px] p-4" style={{ background: 'linear-gradient(160deg, #9fd9ee 0%, #f7a6cd 50%, #f5d94a 100%)' }}>
-          <p className="text-center text-[15px] font-bold leading-snug text-marrom">{destaque.gancho}</p>
-        </div>
+        <p className="px-5 text-[15px] leading-relaxed text-creme/85">{destaque.gancho}</p>
         <div className="flex items-center justify-between p-4 text-sm font-bold text-creme">
           <span>{TRILHAS.find((t) => t.id === destaque.trilha)!.nome} · {minutosDeLeitura(destaque)} min</span>
           <span className="grid h-9 w-9 place-items-center rounded-full bg-lima text-marrom"><ArrowRight size={18} /></span>
@@ -65,7 +63,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       {/* abas grandes com contagem */}
       <div className="flex items-start gap-5" role="tablist" aria-label="Guias">
         {([['guias', 'Guias', GUIAS.filter((g) => trilha === 'todas' || g.trilha === trilha).length], ['lidos', 'Lidos', dados.lidos.length]] as const).map(([id, nome, n]) => (
-          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`text-[36px] font-extrabold leading-none tracking-tight transition focus-visible:outline-none focus-visible:underline ${aba === id ? 'text-marrom' : 'text-marrom/30'}`}>
+          <button key={id} role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`text-[32px] font-bold leading-none tracking-[-0.03em] transition focus-visible:outline-none focus-visible:underline ${aba === id ? 'text-marrom' : 'text-marrom/30'}`}>
             {nome}<sup className="mono ml-0.5 align-super text-[11px] font-medium">{n}</sup>
           </button>
         ))}
@@ -81,7 +79,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
             const cor = corTrilha(g.trilha)
             return (
               <li key={g.id}>
-                <button onClick={() => abrir(g.id)} className="flex w-full items-center gap-4 rounded-full bg-white p-2 pr-5 shadow-[0_10px_26px_-20px_rgb(104_60_17/.6)] text-left transition hover:bg-pessego/40 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+                <button onClick={() => abrir(g.id)} className="flex w-full items-center gap-4 rounded-full bg-cinza p-2 pr-5 text-left transition hover:brightness-[.98] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
                   <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full" style={{ background: cor, color: tintaSobre(cor) }}>
                     {lido ? <Check size={26} strokeWidth={2.5} /> : <BookOpen size={24} />}
                   </span>

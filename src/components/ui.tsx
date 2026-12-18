@@ -36,5 +36,5 @@ export function Titulo({ children, className = '' }: { children: ReactNode; clas
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-[22px] border-[1.5px] border-dashed border-marrom/20 p-4 text-sm text-marrom/70">{children}</p>
+  return <p className="rounded-[20px] border-[1.5px] border-dashed border-marrom/20 p-4 text-sm text-marrom/70">{children}</p>
 }

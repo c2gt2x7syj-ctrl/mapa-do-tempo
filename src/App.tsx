@@ -82,18 +82,15 @@ export default function App() {
         <p className="pt-4 font-display text-3xl uppercase text-marrom/80">ocupretar</p>
       </footer>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Áreas">
-        <div className="grid flex-1 max-w-sm grid-cols-3 gap-1 rounded-full bg-marrom/95 p-1.5 shadow-[0_14px_34px_-12px_rgb(60_30_5/.6)] backdrop-blur">
-          {ABAS.map(({ id, nome, Icone }) => (
-            <button key={id} onClick={() => irPara(id)} aria-current={area === id ? 'page' : undefined} className={`flex min-h-[52px] items-center justify-center gap-1.5 rounded-full text-[13px] font-bold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${area === id ? 'bg-creme text-marrom' : 'text-creme/75 hover:text-creme'}`}>
-              <Icone size={18} />
-              <span className={area === id ? '' : 'sr-only sm:not-sr-only'}>{nome}</span>
-            </button>
-          ))}
-        </div>
-        <button onClick={() => setCaptura(true)} aria-label="Adicionar rápido" className="grid h-[64px] w-[64px] shrink-0 place-items-center rounded-full bg-lima text-marrom shadow-[0_14px_30px_-10px_rgb(150_180_20/.9)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
-          <Plus size={28} strokeWidth={2.5} />
+      {/* menu flutuante no formato do Adesivos: botões redondos + pílula de criar em degradê */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 px-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Áreas">
+        {ABAS.slice(0, 2).map((a) => <BotaoArea key={a.id} {...a} ativo={area === a.id} onClick={() => irPara(a.id)} />)}
+        <button onClick={() => setCaptura(true)} aria-label="Anotar" className="flex h-[60px] items-center gap-3 rounded-full border-[3px] border-white pl-6 pr-1.5 text-[16px] font-bold text-marrom shadow-[var(--ocp-sombra-flutua)] transition active:scale-95 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
+          style={{ background: 'radial-gradient(60% 120% at 72% 50%, #ceff00 0%, transparent 70%), linear-gradient(90deg, #08c8ee 0%, #9ff2ff 35%, #ffd0e8 100%)' }}>
+          Anotar
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-white"><Plus size={20} /></span>
         </button>
+        {ABAS.slice(2).map((a) => <BotaoArea key={a.id} {...a} ativo={area === a.id} onClick={() => irPara(a.id)} />)}
       </nav>
 
       {captura && (
@@ -126,12 +123,21 @@ export default function App() {
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   const [aberto, setAberto] = useState(false)
   return (
-    <section className="rounded-[22px] bg-white">
-      <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="flex w-full items-center justify-between rounded-[22px] px-5 py-4 text-left text-[17px] font-bold focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+    <section className="rounded-[20px] bg-cinza">
+      <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="flex w-full items-center justify-between rounded-[20px] px-5 py-4 text-left text-[17px] font-bold focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         {titulo}
         <span className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-marrom">{aberto ? <Minus size={16} /> : <Plus size={16} />}</span>
       </button>
       {aberto && <div className="px-5 pb-5">{children}</div>}
     </section>
+  )
+}
+
+function BotaoArea({ nome, Icone, ativo, onClick }: { nome: string; Icone: typeof Wallet; ativo: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-label={nome} aria-current={ativo ? 'page' : undefined}
+      className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full shadow-[var(--ocp-sombra-flutua)] transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${ativo ? 'bg-marrom text-lima' : 'bg-marrom/55 text-creme backdrop-blur'}`}>
+      <Icone size={20} />
+    </button>
   )
 }

@@ -65,7 +65,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
       <section aria-labelledby="c-res">
         <Titulo className="mb-3 capitalize"><span id="c-res">{nomeCiclo(ciclo)}</span></Titulo>
         <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2 rounded-[26px] bg-marrom p-5 text-creme">
+          <div className="col-span-2 rounded-[20px] bg-marrom p-5 text-creme">
             <p className="mono text-[11px] text-creme/70">Saldo livre</p>
             <p className={`font-display text-[52px] leading-none ${resumo.saldoLivre < 0 ? 'text-ouro' : ''}`}>{brl(resumo.saldoLivre)}</p>
             <p className="mt-2 text-sm text-creme/75">previsto até o fim do mês: <b className="text-creme">{brl(resumo.saldoPrevisto)}</b></p>
@@ -129,7 +129,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
                       <p className="truncate text-xs text-marrom/70">{formatarData(l.data)} · {TIPOS_LANC[l.tipo]}{marco ? ` · ${marco.titulo}` : ''}</p>
                     </div>
                     <span className="flex shrink-0 flex-col items-end gap-1"><span className={`whitespace-nowrap text-[16px] font-bold ${entrada ? 'text-[#5d7d0d]' : ''}`}>{entrada ? '+' : '−'} {brl(l.valor)}</span>
-                    <button className={`min-h-[30px] rounded-lg px-2.5 text-xs font-bold ${realizado(l) ? 'bg-oliva/25 text-marrom' : 'bg-pessego text-marrom/70'}`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
+                    <button className={`min-h-[30px] rounded-lg px-2.5 text-xs font-bold ${realizado(l) ? 'bg-oliva/25 text-marrom' : 'bg-cinza text-marrom/70'}`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
                       <span className="mono text-[10px]">{l.status}</span>
                     </button></span>
                     <button className="btn-mini !px-2" aria-label="Apagar lançamento" onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.filter((x) => x.id !== l.id) }))}><Trash2 size={15} /></button>
@@ -152,7 +152,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
 
 function Bloco({ rotulo, valor, sub, cor }: { rotulo: string; valor: number; sub: string; cor: string }) {
   return (
-    <div className="rounded-[22px] bg-white p-4 shadow-[0_10px_30px_-20px_rgb(104_60_17/.5)]">
+    <div className="rounded-[20px] bg-cinza p-4">
       <span className="mb-2 block h-1.5 w-8 rounded-full" style={{ background: cor }} />
       <p className="mono text-[10px] text-marrom/60">{rotulo}</p>
       <p className="font-display text-[26px] leading-tight">{brl(valor)}</p>
@@ -167,7 +167,7 @@ function Contador({ dados }: { dados: Dados }) {
   const prox = dados.marcos.filter((m) => m.impactaCaixa && !m.feito && m.data >= h).sort((a, b) => a.data.localeCompare(b.data))[0]
   const dias = prox ? Math.round((new Date(prox.data + 'T00:00').getTime() - new Date(h + 'T00:00').getTime()) / 86400000) : null
   return (
-    <div className="col-span-2 rounded-[22px] bg-[#2a1806] p-4 text-creme">
+    <div className="col-span-2 rounded-[20px] bg-[#2a1806] p-4 text-creme">
       <p className="mono text-[11px] text-creme/60">Próximo vencimento</p>
       {prox ? (
         <div className="mt-1 flex items-end justify-between gap-3">
@@ -285,7 +285,7 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
         <span className="rotulo">Categoria</span>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoria">
           {CATEGORIAS[tipo].map((c) => { const I = iconeCategoria(c); const on = categoria === c; return (
-            <button type="button" key={c} role="radio" aria-checked={on} onClick={() => setCategoria(c)} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" style={on ? { background: CorT, color: CorT === '#c99aea' || CorT === '#95c11f' ? '#3a2208' : '#fff' } : { background: '#fde3cc99' }}>
+            <button type="button" key={c} role="radio" aria-checked={on} onClick={() => setCategoria(c)} className="filtro">
               <I size={15} /> {c}
             </button>
           ) })}
