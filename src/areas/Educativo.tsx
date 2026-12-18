@@ -48,13 +48,13 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
       </div>
 
       {/* guia em destaque */}
-      <button onClick={() => abrir(destaque.id)} className="block w-full overflow-hidden rounded-[20px] bg-marrom text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+      <button onClick={() => abrir(destaque.id)} className="mes-cheio block w-full overflow-hidden rounded-[20px] text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
         <div className="p-5 pb-4">
           <p className="etiqueta mb-2">{dados.lidos.includes(destaque.id) ? 'Para reler' : 'Comece por este'}</p>
-          <h2 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-creme">{destaque.titulo}</h2>
+          <h2 className="mt-1 text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">{destaque.titulo}</h2>
         </div>
-        <p className="px-5 text-[15px] leading-relaxed text-creme/85">{destaque.gancho}</p>
-        <div className="flex items-center justify-between p-4 text-sm font-bold text-creme">
+        <p className="px-5 text-[15px] leading-relaxed opacity-85">{destaque.gancho}</p>
+        <div className="flex items-center justify-between p-4 text-sm font-bold">
           <span>{TRILHAS.find((t) => t.id === destaque.trilha)!.nome} · {minutosDeLeitura(destaque)} min</span>
           <span className="grid h-9 w-9 place-items-center rounded-full bg-lima text-marrom"><ArrowRight size={18} /></span>
         </div>

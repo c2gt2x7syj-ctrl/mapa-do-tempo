@@ -6,7 +6,8 @@ import Tempo from './areas/Tempo'
 import Caixa from './areas/Caixa'
 import Educativo from './areas/Educativo'
 import { exportarJson, lerBackup, useDados } from './lib/store'
-import { cicloAtual } from './lib/util'
+import { cicloAtual, parseCiclo } from './lib/util'
+import { varsDoMes } from './lib/meses'
 
 const ABAS: { id: Area; nome: string; Icone: typeof Wallet }[] = [
   { id: 'tempo', nome: 'Tempo', Icone: CalendarDays },
@@ -56,6 +57,7 @@ export default function App() {
   }
 
   return (
+    <div className="fundo-mes min-h-screen" style={varsDoMes(parseCiclo(ciclo).mes) as React.CSSProperties}>
     <div className="mx-auto max-w-3xl px-3 pb-32 pt-3">
       <Cabecalho ciclo={ciclo} setCiclo={setCiclo} />
 
@@ -116,6 +118,7 @@ export default function App() {
         </div>
       )}
     </div>
+    </div>
   )
 }
 
@@ -136,7 +139,7 @@ function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode
 function BotaoArea({ nome, Icone, ativo, onClick }: { nome: string; Icone: typeof Wallet; ativo: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} aria-label={nome} aria-current={ativo ? 'page' : undefined}
-      className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full shadow-[var(--ocp-sombra-flutua)] transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${ativo ? 'bg-marrom text-lima' : 'bg-marrom/55 text-creme backdrop-blur'}`}>
+      className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full shadow-[var(--ocp-sombra-flutua)] transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${ativo ? 'mes-cheio ring-[3px] ring-white' : 'bg-marrom/55 text-creme backdrop-blur'}`}>
       <Icone size={20} />
     </button>
   )

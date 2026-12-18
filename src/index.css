@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 html, body { background: #fffef6; }
+.fundo-mes { background: radial-gradient(120% 60% at 50% 0%, var(--mes-suave) 0%, #fffef6 55%); transition: background .6s; }
 body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 
 /* ===== Kit de interface Ocupretar =====
@@ -36,9 +37,10 @@ body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font
   /* filtros e escolhas: trilho cinza, ativo em rosa (como Seguindo/Descubra) */
   .abas { @apply grid gap-1 bg-cinza p-1; border-radius: 999px; }
   .aba { @apply min-h-[44px] rounded-full px-2 text-sm font-semibold text-marrom/70 transition; }
-  .aba[aria-checked="true"], .aba[aria-selected="true"], .aba[aria-pressed="true"] { @apply bg-rosinha text-marrom; }
+  .aba[aria-checked="true"], .aba[aria-selected="true"], .aba[aria-pressed="true"] { background: var(--mes-suave, #ff8cc5); color: #683c11; }
   .filtro { @apply inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-[1.5px] border-rosinha px-3.5 text-sm font-semibold text-marrom transition; }
-  .filtro[aria-checked="true"] { @apply border-marrom bg-marrom text-creme; }
+  .filtro[aria-checked="true"] { background: var(--mes-forte, #683c11); border-color: var(--mes-forte, #683c11); color: var(--mes-tinta, #fffef6); }
+  .mes-cheio { background: var(--mes-forte); color: var(--mes-tinta); }
   .btn:focus-visible, .btn-claro:focus-visible, .btn-mini:focus-visible, .aba:focus-visible, .filtro:focus-visible, .link:focus-visible { outline: none; box-shadow: var(--ocp-foco); }
 }
 

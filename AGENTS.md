@@ -10,7 +10,8 @@ Web app de planner de ciclos + caixa leve + educativo gratuito. MVP sem backend:
 ## Estrutura
 - `src/areas/`: `Tempo`, `Caixa`, `Educativo` (uma tela por área, sem lógica de cálculo dentro)
 - `src/lib/finance.ts`: **toda** a conta de dinheiro (resumo, teto, comparativo, copiar fixos). Funções puras e testadas
-- `src/lib/season.ts`: ciclo das estações e degradê das linhas (verão laranja, outono ouro, inverno marrom, primavera rosa)
+- `src/lib/season.ts`: ciclo das estações (verão laranja, outono ouro, inverno marrom, primavera rosa)
+- `src/lib/meses.ts`: **paleta de cada mês** (degradê do topo, cor forte, tom suave, tinta). O `App` aplica como variáveis CSS `--mes-*`
 - `src/lib/store.ts`: persistência (`localStorage`, chave `mapa-do-tempo:v1`), exportar e importar backup JSON
 - `src/content/guias.ts`: trilhas e guias do Educativo (catálogo com `acesso?: 'livre' | 'pago'`)
 - `src/components/`: `Cabecalho` (bloco de abertura em degradê + 12 meses), `ui` (Painel, Simbolo)
@@ -48,10 +49,13 @@ Fonte: PDF "OCP Adesivos · redesenho" (dez/2026). Vale para todos os produtos O
 - Sombra só no que flutua (menu, mapa). Degradê só no topo (abertura) e na pílula de criar do menu.
 - Menu: botões redondos escuros por área + pílula central em degradê ciano/lima/rosa com "+" ("Postar" no Adesivos, "Anotar" aqui).
 
+## Cor de cada mês
+Cada mês tem paleta própria em `src/lib/meses.ts`, montada com as cores do calendário e coerente com a estação. Ela pinta: degradê da abertura (`--mes-a/b/c`), brilho do fundo, dia escolhido, semana, filtro ativo, aba ativa (`--mes-suave`), saldo livre, destaque do Educativo, "Comece por aqui", botão da área ativa no menu e os 12 meses do ano. Use `.mes-cheio` ou `var(--mes-forte)`; não fixe cor nesses lugares. Ação (ciano), etiqueta (lima) e as cores por tipo de marco não mudam com o mês.
+
 ## Padrões vindos das referências (dez/2026)
 - Tempo abre com "Hoje": saudação, semana em pílulas verticais (ponto = marco, símbolo = tom), aviso do próximo marco que mexe no caixa e 4 atalhos.
 - Marcos usam cor e ícone por tipo (`src/lib/catalogo.ts`): etiquetas na lista do mês e cartões coloridos.
-- "O ano" = 12 mini-calendários na cor da estação.
+- "O ano" = 12 mini-calendários, cada um na cor forte do seu mês.
 - Caixa: resumo em blocos, contador do próximo vencimento em fonte de pontos (Doto), teto como anel por categoria, campo rápido "Quanto saiu?" que abre o resto do formulário.
 - Educativo: trilhas em pílulas, guia em destaque escuro com degradê e seta verde-limão, abas grandes com contagem, guias em pílulas com legenda mono (IBM Plex Mono, classe `.mono`).
 - Pílula "Anotar +" no centro do menu abre a captura rápida (gasto, marco, ideia).

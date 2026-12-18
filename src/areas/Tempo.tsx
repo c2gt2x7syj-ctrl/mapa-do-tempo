@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet, X } from 'lucide-react'
 import type { Area, Ciclo, Dados, Forma, Intencao, Marco, Painel as PainelId, TipoMarco } from '../types'
 import { Painel, Simbolo, Titulo, Vazio } from '../components/ui'
-import { corNoCiclo, linhasDoCiclo, posicaoNoCiclo } from '../lib/season'
+import { linhasDoCiclo } from '../lib/season'
 import { resumoDoCiclo } from '../lib/finance'
-import { TIPOS_MARCO, tintaSobre } from '../lib/catalogo'
+import { TIPOS_MARCO } from '../lib/catalogo'
+import { PALETAS } from '../lib/meses'
 import { brl, dataNoCiclo, DIAS_SEMANA, diaDe, diasNoMes, FORMAS, hoje, iso, MESES, novoId, parseCiclo, primeiroDiaSemana, proximaForma } from '../lib/util'
 
 const MEXE_NO_CAIXA: TipoMarco[] = ['imposto', 'vencimento', 'viagem', 'lancamento']
@@ -161,8 +162,8 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 12 }, (_, m) => {
             const c = `${ano}-${String(m + 1).padStart(2, '0')}`
-            const cor = corNoCiclo(posicaoNoCiclo(m))
-            const tinta = tintaSobre(cor)
+            const cor = PALETAS[m].forte
+            const tinta = PALETAS[m].tinta
             const lanc = dados.lancamentos.filter((l) => l.data.startsWith(c))
             const marcados = new Set(dados.marcos.filter((x) => x.data.startsWith(c)).map((x) => diaDe(x.data)))
             return (
@@ -205,9 +206,9 @@ function Hoje({ ciclo, selecionado, setSelecionado, dados, proximoCaixa, atalhos
           const tom = dados.dias[k]
           return (
             <button key={k} disabled={fora} onClick={() => setSelecionado(k)} aria-pressed={sel} aria-label={`${DIA_LONGO[dataDe(k).getDay()]} ${diaDe(k)}${tem ? ', com marco' : ''}`}
-              className={`flex flex-col items-center gap-1 rounded-full py-2.5 transition disabled:opacity-30 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${sel ? 'bg-marrom text-creme' : 'bg-cinza'}`}>
+              className={`flex flex-col items-center gap-1 rounded-full py-2.5 transition disabled:opacity-30 focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${sel ? 'mes-cheio' : 'bg-cinza'}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${tem ? (sel ? 'bg-ouro' : 'bg-laranja') : 'bg-transparent'}`} />
-              <span className={`text-[11px] ${sel ? 'text-creme/80' : 'text-marrom/55'}`}>{DIAS_SEMANA[dataDe(k).getDay()].toLowerCase()}</span>
+              <span className={`text-[11px] ${sel ? 'opacity-80' : 'text-marrom/55'}`}>{DIAS_SEMANA[dataDe(k).getDay()].toLowerCase()}</span>
               <span className="text-[17px] font-bold leading-none">{diaDe(k)}</span>
               <span className="grid h-3.5 place-items-center">{tom && <Simbolo forma={tom} tam={11} />}</span>
             </button>
@@ -254,7 +255,7 @@ function Grade({ ciclo, dados, selecionado, setSelecionado, onTom }: { ciclo: Ci
         return (
           <div key={k} className="relative flex h-[58px] flex-col items-center">
             <button onClick={() => setSelecionado(k)} aria-pressed={sel} aria-label={`Dia ${dia}${marcos.length ? `, ${marcos.length} marco(s)` : ''}`}
-              className={`grid h-9 w-9 place-items-center rounded-full text-[15px] font-semibold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${sel ? 'bg-marrom text-creme' : k === hojeIso ? 'ring-2 ring-marrom' : ''}`}
+              className={`grid h-9 w-9 place-items-center rounded-full text-[15px] font-semibold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${sel ? 'mes-cheio' : k === hojeIso ? 'ring-2 ring-[var(--mes-forte)]' : ''}`}
               style={M && !sel ? { background: M.cor + '40' } : undefined}>
               {dia}
             </button>
@@ -288,7 +289,7 @@ function ListaDoMes({ ciclo, dados, onFeito, onNovo }: { ciclo: Ciclo; dados: Da
   return (
     <div className="cartao space-y-6">
       {dias.map((k) => {
-        const cor = k === hojeIso ? '#e84e1b' : corNoCiclo(posicaoNoCiclo(mes, diaDe(k) / diasNoMes(ciclo)))
+        const cor = k === hojeIso ? '#e84e1b' : 'var(--mes-forte)'
         const tom = dados.dias[k]
         return (
           <div key={k}>
@@ -463,10 +464,10 @@ function Comecar({ onMarco, onPrior, onCaixa }: { onMarco: () => void; onPrior: 
       <ol className="space-y-2">
         {passos.map((p) => (
           <li key={p.n}>
-            <button onClick={p.f} className="flex w-full items-center gap-3 rounded-[20px] bg-marrom p-3.5 text-left text-creme transition active:scale-[.99] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+            <button onClick={p.f} className="mes-cheio flex w-full items-center gap-3 rounded-[20px] p-3.5 text-left transition active:scale-[.99] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-lima text-lg font-black text-marrom">{p.n}</span>
-              <span className="min-w-0 flex-1 text-sm"><b className="block text-[16px]">{p.t}</b><span className="text-creme/75">{p.d}</span></span>
-              <ArrowRight size={18} className="shrink-0 text-lima" />
+              <span className="min-w-0 flex-1 text-sm"><b className="block text-[16px]">{p.t}</b><span className="opacity-75">{p.d}</span></span>
+              <ArrowRight size={18} className="shrink-0" />
             </button>
           </li>
         ))}

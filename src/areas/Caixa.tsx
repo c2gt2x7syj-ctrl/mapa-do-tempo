@@ -65,10 +65,10 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
       <section aria-labelledby="c-res">
         <Titulo className="mb-3 capitalize"><span id="c-res">{nomeCiclo(ciclo)}</span></Titulo>
         <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2 rounded-[20px] bg-marrom p-5 text-creme">
-            <p className="mono text-[11px] text-creme/70">Saldo livre</p>
-            <p className={`font-display text-[52px] leading-none ${resumo.saldoLivre < 0 ? 'text-ouro' : ''}`}>{brl(resumo.saldoLivre)}</p>
-            <p className="mt-2 text-sm text-creme/75">previsto até o fim do mês: <b className="text-creme">{brl(resumo.saldoPrevisto)}</b></p>
+          <div className="mes-cheio col-span-2 rounded-[20px] p-5">
+            <p className="mono text-[11px] opacity-70">Saldo livre</p>
+            <p className={`font-display text-[52px] leading-none `}>{brl(resumo.saldoLivre)}</p>
+            <p className="mt-2 text-sm opacity-80">previsto até o fim do mês: <b>{brl(resumo.saldoPrevisto)}</b></p>
           </div>
           <Bloco rotulo="Entradas" valor={resumo.entradasRec} sub={`de ${brl(resumo.entradasPrev)} previstas`} cor={COR_TIPO_LANC.entrada} />
           <Bloco rotulo="Reserva / imposto" valor={resumo.reservas.total} sub={`${brl(resumo.reservas.pago)} guardados`} cor={COR_TIPO_LANC.reserva} />

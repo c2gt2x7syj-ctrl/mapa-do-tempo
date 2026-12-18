@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Ciclo } from '../types'
-import { corNoCiclo, estacaoDoMes, posicaoNoCiclo } from '../lib/season'
+import { estacaoDoMes } from '../lib/season'
+import { PALETAS, paletaDoMes } from '../lib/meses'
 import { moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
 
 /** frase de abertura por estação, no tom editorial da Ocupretar */
@@ -14,16 +15,16 @@ const FRASES: Record<string, string> = {
 export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Ciclo) => void }) {
   const { ano, mes } = parseCiclo(ciclo)
   const est = estacaoDoMes(mes)
-  const corEstacao = corNoCiclo(posicaoNoCiclo(mes))
+  const pal = paletaDoMes(mes)
   const botaoMes = 'grid h-11 w-11 place-items-center rounded-full bg-white/80 text-marrom backdrop-blur transition hover:bg-white focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none'
 
   return (
     <header>
       <div className="relative overflow-hidden rounded-[32px] p-5 pb-6"
-        style={{ background: `radial-gradient(90% 70% at 100% 100%, ${corEstacao.replace(')', ' / .8)')} 0%, transparent 60%), linear-gradient(165deg, #8fdcf5 0%, #ff9fce 50%, #e9f75a 100%)` }}>
+        style={{ background: `radial-gradient(70% 55% at 100% 100%, ${pal.forte} 0%, transparent 70%), linear-gradient(165deg, var(--mes-a) 0%, var(--mes-b) 52%, var(--mes-c) 100%)`, transition: 'background .6s' }}>
         <div className="flex items-center justify-between">
           <span className="rounded-[10px] bg-white px-2.5 py-1 text-[13px] font-bold text-marrom">OCP Mapa do Tempo</span>
-          <span className="etiqueta">{est.nome}</span>
+          <span className="etiqueta">{est.nome} · {pal.nome}</span>
         </div>
 
         <h1 className="mt-14 text-[clamp(2.3rem,10vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-marrom">
@@ -43,7 +44,7 @@ export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Cic
           return (
             <button key={m} onClick={() => setCiclo(c)} aria-label={nomeCiclo(c)} aria-current={m === mes ? 'date' : undefined}
               className={`h-2.5 rounded-full transition-all focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${m === mes ? 'flex-[3]' : 'flex-1 opacity-70 hover:opacity-100'}`}
-              style={{ background: corNoCiclo(posicaoNoCiclo(m)) }} />
+              style={{ background: PALETAS[m].forte }} />
           )
         })}
       </div>
