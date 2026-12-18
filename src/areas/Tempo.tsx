@@ -136,7 +136,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
         </div>
         <ul className="space-y-2">
           {prioridades.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-lg bg-white/60 px-3 py-2">
+            <li key={p.id} className="flex items-center gap-3 cartao !px-3 !py-2">
               <button className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 ${p.feito ? 'border-oliva bg-oliva text-white' : 'border-marrom/40'} focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul`} aria-pressed={p.feito} aria-label={p.feito ? 'Marcar como não feita' : 'Marcar como feita'} onClick={() => alterar((d) => ({ ...d, prioridades: d.prioridades.map((x) => (x.id === p.id ? { ...x, feito: !x.feito } : x)) }))}>
                 {p.feito && <Check size={16} />}
               </button>
@@ -169,7 +169,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
         {marcosDoMes.length === 0 ? (
           <Vazio>Nada marcado neste ciclo. Projeto, lançamento, viagem, pausa, imposto ou vencimento: o que tem data e pesa no mês entra aqui.</Vazio>
         ) : (
-          <ul className="divide-y divide-marrom/15 rounded-lg bg-white/60">
+          <ul className="cartao !p-0 divide-y divide-marrom/10 overflow-hidden">
             {marcosDoMes.map((m) => {
               const { Icone, nome } = TIPOS[m.tipo]
               const v = valorPorMarco(m.id)
@@ -207,7 +207,7 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
             const saldo = resumoDoCiclo(lanc).saldoLivre
             const atual = c === ciclo
             return (
-              <button key={c} onClick={() => { setCiclo(c); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-current={atual ? 'date' : undefined} className={`overflow-hidden rounded-lg bg-white/70 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul ${atual ? 'ring-2 ring-marrom' : ''}`}>
+              <button key={c} onClick={() => { setCiclo(c); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-current={atual ? 'date' : undefined} className={`overflow-hidden cartao !p-0 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul ${atual ? 'ring-2 ring-marrom' : ''}`}>
                 <span className="block h-3" style={{ background: corNoCiclo(posicaoNoCiclo(m)) }} />
                 <span className="block p-3">
                   <span className="font-display text-xl uppercase leading-none">{MESES[m].slice(0, 3)}</span>
@@ -227,11 +227,11 @@ export default function Tempo({ dados, alterar, ciclo, setCiclo, intencao, irPar
 
 function DiaSelecionado({ dia, marcos, tom, onTom, onNovoMarco }: { dia: string; marcos: Marco[]; tom?: Forma; onTom: (f?: Forma) => void; onNovoMarco: () => void }) {
   return (
-    <div className="mt-4 rounded-lg border-2 border-marrom/30 bg-white/60 p-3">
+    <div className="mt-4 cartao !p-3">
       <p className="mb-2 text-sm font-semibold">Dia {diaDe(dia)}</p>
       <div className="flex flex-wrap items-center gap-2">
         {FORMAS.map((f) => (
-          <button key={f.id} onClick={() => onTom(tom === f.id ? undefined : f.id)} aria-pressed={tom === f.id} className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border-2 px-3 text-xs font-semibold ${tom === f.id ? 'border-marrom bg-marrom/10' : 'border-marrom/25'} focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul`}>
+          <button key={f.id} onClick={() => onTom(tom === f.id ? undefined : f.id)} aria-pressed={tom === f.id} className="aba inline-flex items-center gap-2 !px-3">
             <Simbolo forma={f.id} tam={14} /> {f.nome}
           </button>
         ))}
@@ -265,7 +265,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
   const [msg, setMsg] = useState('')
 
   return (
-    <form className="mb-4 space-y-3 rounded-lg border-2 border-marrom/30 bg-white/60 p-4" onSubmit={(e) => {
+    <form className="mb-4 space-y-3 cartao" onSubmit={(e) => {
       e.preventDefault()
       if (!titulo.trim()) return setMsg('Dê um nome ao marco.')
       if (!data) return setMsg('Escolha a data.')
@@ -292,7 +292,7 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef }: { ciclo: Ciclo; d
         Esse marco mexe no caixa (entra ou sai dinheiro por causa dele)
       </label>
       <p className="min-h-[1.1em] text-sm text-laranja" role="alert">{msg}</p>
-      <button className="btn" type="submit">Salvar marco</button>
+      <button className="btn btn-largo" type="submit">Salvar marco</button>
     </form>
   )
 }
@@ -305,7 +305,7 @@ function Comecar({ irPara, onMarco }: { irPara: (a: Area, painel?: PainelId) => 
     { n: '3', t: 'Lance o que entrou e saiu', d: 'Sem perfeição: o saldo livre aparece sozinho.', b: 'Ir ao Caixa', f: () => irPara('caixa', 'novo-lancamento') },
   ]
   return (
-    <section aria-labelledby="t-comecar" className="rounded-lg bg-ouro/25 p-4">
+    <section aria-labelledby="t-comecar" className="cartao bg-[#fff4d6]">
       <h2 id="t-comecar" className="titulo mb-3 text-2xl">Comece por aqui</h2>
       <ol className="space-y-3">
         {passos.map((p) => (

@@ -75,14 +75,14 @@ export default function App() {
         </div>
         <p className="mt-3 min-h-[1.2em] text-sm" role="status">{msgBackup}</p>
         <p className="mt-6 font-display text-3xl uppercase text-marrom/80">ocupretar</p>
+        <p className="text-xs text-marrom/60">Um produto Ocupretar, da mesma família do Adesivos Ocupretar e do Radar Clip.</p>
       </footer>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-marrom bg-creme pb-[env(safe-area-inset-bottom)]" aria-label="Áreas">
-        <div className="mx-auto grid max-w-3xl grid-cols-3">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(12px,env(safe-area-inset-bottom))]" aria-label="Áreas">
+        <div className="grid w-full max-w-md grid-cols-3 gap-1 rounded-[22px] bg-marrom/95 p-1.5 shadow-[0_14px_34px_-12px_rgb(60_30_5/.6)] backdrop-blur">
           {ABAS.map(({ id, nome, Icone }) => (
-            <button key={id} onClick={() => irPara(id)} aria-current={area === id ? 'page' : undefined} className={`relative flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-xs font-semibold uppercase tracking-wider focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul ${area === id ? 'text-marrom' : 'text-marrom/55'}`}>
-              {area === id && <span className="absolute inset-x-6 top-0 h-1 rounded-b bg-laranja" />}
-              <Icone size={20} />
+            <button key={id} onClick={() => irPara(id)} aria-current={area === id ? 'page' : undefined} className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[12px] font-bold transition focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none ${area === id ? 'bg-creme text-marrom' : 'text-creme/75 hover:text-creme'}`}>
+              <Icone size={19} />
               {nome}
             </button>
           ))}

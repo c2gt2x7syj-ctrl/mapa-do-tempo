@@ -34,3 +34,15 @@ Português do Brasil, direto, sem tom de coach e sem jargão corporativo. Guias 
 
 ## Revezamento Claude e Codex
 Commits pequenos, uma ideia por commit, mensagem em português. Antes de começar, `git pull`. Não reescreva arquivos inteiros sem necessidade: mudanças cirúrgicas.
+
+## Família Ocupretar (Adesivos Ocupretar, Radar Clip, Mapa do Tempo)
+Os produtos têm cores e elementos próprios, mas os **mesmos controles**. Use as classes do kit em `src/index.css`, nunca estilos soltos:
+- `.campo`: 52 px de altura, raio 14 px, fundo claro sem borda, foco com anel azul
+- `.rotulo`: texto normal acima do campo (sem caixa alta)
+- `.btn` principal (cheio, raio 16 px, 52 px) e `.btn-largo` nos formulários, como o "Entrar" dos outros apps
+- `.btn-claro` secundário (fundo claro, sem borda), `.link` sublinhado para ações de texto
+- `.abas` + `.aba` para escolhas exclusivas (selecionada = branca com sombra), como as abas do Radar
+- `.cartao`: branco, raio 22 px, sobre a identidade do produto
+- Menu inferior flutuante e arredondado, como no Adesivos
+- Fonte de interface: Figtree (a mesma do Adesivos). A fonte de destaque fica com cada produto (aqui, Anton)
+O que é só do Mapa do Tempo: as linhas concêntricas em degradê sazonal e o título espelhado.

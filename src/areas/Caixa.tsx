@@ -90,7 +90,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           <FormTeto inputRef={refTeto} atual={teto} onSalvar={(v) => { alterar((d) => { const tetos = { ...d.tetos }; if (v > 0) tetos[ciclo] = v; else delete tetos[ciclo]; return { ...d, tetos } }); setEditandoTeto(false) }} />
         )}
         {teto ? (
-          <div className="rounded-lg bg-white/60 p-4">
+          <div className="cartao">
             <div className="mb-2 flex items-baseline justify-between text-sm">
               <span><b className="font-display text-2xl">{brl(gastoVar)}</b> de {brl(teto)} em saídas variáveis</span>
               <span className="font-semibold">{Math.round(pct * 100)}%</span>
@@ -121,7 +121,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
           {ordenados.length === 0 ? (
             <Vazio>Nenhum lançamento neste ciclo.</Vazio>
           ) : (
-            <ul className="divide-y divide-marrom/15 rounded-lg bg-white/60">
+            <ul className="cartao !p-0 divide-y divide-marrom/10 overflow-hidden">
               {ordenados.map((l) => {
                 const marco = dados.marcos.find((m) => m.id === l.marcoId)
                 const entrada = l.tipo === 'entrada'
@@ -132,7 +132,7 @@ export default function Caixa({ dados, alterar, ciclo, intencao }: Props) {
                       <p className="truncate text-xs text-marrom/70">{formatarData(l.data)} · {TIPOS_LANC[l.tipo]}{marco ? ` · ${marco.titulo}` : ''}</p>
                     </div>
                     <span className={`font-display text-xl ${entrada ? 'text-oliva' : ''}`}>{entrada ? '+' : '−'} {brl(l.valor)}</span>
-                    <button className={`min-h-[36px] rounded-full border-2 px-3 text-xs font-semibold ${realizado(l) ? 'border-oliva bg-oliva/20' : 'border-marrom/30'} focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
+                    <button className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${realizado(l) ? 'bg-oliva/25 text-marrom' : 'bg-[#efe8d8] text-marrom/70'}`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
                       {l.status}
                     </button>
                     <button className="btn-mini !px-2" aria-label="Apagar lançamento" onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.filter((x) => x.id !== l.id) }))}><Trash2 size={15} /></button>
@@ -167,7 +167,7 @@ function FormTeto({ atual, onSalvar, inputRef }: { atual?: number; onSalvar: (v:
   const [v, setV] = useState(atual ? String(atual).replace('.', ',') : '')
   const [msg, setMsg] = useState('')
   return (
-    <form className="mb-3 flex flex-wrap items-end gap-3 rounded-lg border-2 border-marrom/30 bg-white/60 p-4" onSubmit={(e) => { e.preventDefault(); const n = v.trim() === '' ? 0 : lerValor(v); if (Number.isNaN(n) || n < 0) return setMsg('Valor inválido. Use algo como 1500 ou 1.500,00.'); onSalvar(n) }}>
+    <form className="mb-3 flex flex-wrap items-end gap-3 cartao" onSubmit={(e) => { e.preventDefault(); const n = v.trim() === '' ? 0 : lerValor(v); if (Number.isNaN(n) || n < 0) return setMsg('Valor inválido. Use algo como 1500 ou 1.500,00.'); onSalvar(n) }}>
       <div className="min-w-[10rem] flex-1">
         <label className="rotulo" htmlFor="teto-v">Teto para saídas variáveis (R$)</label>
         <input id="teto-v" ref={inputRef} className="campo" inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} placeholder="ex.: 1500" />
@@ -198,7 +198,7 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
   const finais: StatusLanc[] = ['previsto', statusFinal(tipo)]
 
   return (
-    <form className="space-y-3 rounded-lg border-2 border-marrom/30 bg-white/60 p-4" onSubmit={(e) => {
+    <form className="space-y-3 cartao" onSubmit={(e) => {
       e.preventDefault()
       const v = lerValor(valor)
       if (!(v > 0)) return setMsg('Digite o valor, como 45 ou 1.250,50.')
@@ -208,9 +208,9 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
       setValor(''); setMsg('')
       inputRef.current?.focus()
     }}>
-      <div role="radiogroup" aria-label="Tipo" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div role="radiogroup" aria-label="Tipo" className="abas grid-cols-2 sm:grid-cols-4">
         {(Object.keys(TIPOS_LANC) as TipoLanc[]).map((t) => (
-          <button type="button" key={t} role="radio" aria-checked={tipo === t} onClick={() => trocarTipo(t)} className={`min-h-[44px] rounded-lg border-2 px-2 text-xs font-semibold ${tipo === t ? 'border-marrom bg-marrom text-creme' : 'border-marrom/25'} focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul`}>
+          <button type="button" key={t} role="radio" aria-checked={tipo === t} onClick={() => trocarTipo(t)} className="aba">
             {TIPOS_LANC[t]}
           </button>
         ))}
@@ -248,7 +248,7 @@ function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; m
         </div>
       )}
       <p className="min-h-[1.1em] text-sm text-laranja" role="alert">{msg}</p>
-      <button className="btn" type="submit"><Plus size={16} /> Lançar</button>
+      <button className="btn btn-largo" type="submit"><Plus size={16} /> Lançar</button>
     </form>
   )
 }
@@ -265,7 +265,7 @@ function Fechamento({ ciclo, doMes, fechamento, onFechar, onReabrir }: { ciclo: 
   }
   const vazio = doMes.length === 0
   return (
-    <div className="rounded-lg bg-white/60 p-4">
+    <div className="cartao">
       {vazio ? (
         <Vazio>Sem lançamentos neste ciclo para comparar ainda.</Vazio>
       ) : (

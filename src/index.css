@@ -3,15 +3,35 @@
 @tailwind utilities;
 
 html, body { background: #f5eedc; }
-body { font-family: Poppins, system-ui, sans-serif; color: #683c11; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 
+/* ===== Kit de interface Ocupretar =====
+   Mesmo desenho de controles do Adesivos Ocupretar e do Radar Clip:
+   campos grandes e claros, botão principal largo e cheio, abas segmentadas,
+   links sublinhados, cartões claros sobre a identidade de cada produto. */
+:root {
+  --ocp-raio-campo: 14px;
+  --ocp-raio-botao: 16px;
+  --ocp-raio-cartao: 22px;
+  --ocp-altura: 52px;
+  --ocp-foco: 0 0 0 4px rgb(20 168 220 / .28);
+}
 @layer components {
   .titulo { @apply font-display uppercase leading-[0.95] tracking-tight text-marrom; }
-  .campo { @apply w-full rounded-lg border-2 border-marrom/30 bg-white/70 px-3 py-2.5 text-[15px] text-marrom placeholder:text-marrom/40 focus:border-marrom focus:outline-none; }
-  .rotulo { @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-marrom/70; }
-  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-marrom px-5 py-2 text-sm font-semibold text-creme transition active:scale-[.98] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-azul; }
-  .btn-claro { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border-2 border-marrom/40 bg-transparent px-4 py-2 text-sm font-semibold text-marrom transition hover:border-marrom focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-azul; }
-  .btn-mini { @apply inline-flex min-h-[36px] items-center gap-1 rounded-full px-3 text-xs font-semibold text-marrom/80 hover:bg-marrom/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul; }
+  .cartao { @apply bg-white p-4 shadow-[0_10px_30px_-18px_rgb(104_60_17/.45)] sm:p-5; border-radius: var(--ocp-raio-cartao); }
+  .campo { @apply w-full bg-[#f3efe6] px-4 text-[16px] text-marrom placeholder:text-marrom/40 outline-none transition; min-height: var(--ocp-altura); border-radius: var(--ocp-raio-campo); border: 1.5px solid transparent; }
+  .campo:focus { background: #fff; border-color: #14a8dc; box-shadow: var(--ocp-foco); }
+  textarea.campo { @apply py-3; }
+  .rotulo { @apply mb-1.5 block text-sm font-semibold text-marrom; }
+  .btn { @apply inline-flex items-center justify-center gap-2 bg-marrom px-6 text-[15px] font-bold text-creme transition active:scale-[.98] disabled:opacity-40; min-height: var(--ocp-altura); border-radius: var(--ocp-raio-botao); }
+  .btn-largo { @apply w-full; }
+  .btn-claro { @apply inline-flex items-center justify-center gap-2 bg-[#efe8d8] px-5 text-[15px] font-semibold text-marrom transition hover:bg-[#e8dfca] active:scale-[.98]; min-height: 48px; border-radius: var(--ocp-raio-botao); }
+  .btn-mini { @apply inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 text-sm font-semibold text-marrom/80 hover:bg-marrom/10; }
+  .link { @apply font-semibold text-marrom underline decoration-[1.5px] underline-offset-4; }
+  .abas { @apply grid gap-1 bg-[#efe8d8] p-1; border-radius: var(--ocp-raio-botao); }
+  .aba { @apply min-h-[44px] rounded-xl px-2 text-sm font-semibold text-marrom/70 transition; }
+  .aba[aria-checked="true"], .aba[aria-selected="true"], .aba[aria-pressed="true"] { @apply bg-white text-marrom shadow-[0_2px_8px_-2px_rgb(104_60_17/.35)]; }
+  .btn:focus-visible, .btn-claro:focus-visible, .btn-mini:focus-visible, .aba:focus-visible, .link:focus-visible { outline: none; box-shadow: var(--ocp-foco); }
 }
 
 @media (prefers-reduced-motion: reduce) {

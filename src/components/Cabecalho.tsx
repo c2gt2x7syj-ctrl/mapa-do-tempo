@@ -20,14 +20,14 @@ export function Cabecalho({ ciclo, setCiclo }: { ciclo: Ciclo; setCiclo: (c: Cic
     <header>
       <Linhas cores={cores} w={7} className="rounded-sm">
         <div style={{ background: miolo }} className="px-4 pb-4 pt-5 text-center">
-          <div className="mx-auto inline-flex items-center gap-1 rounded-full bg-creme/95 px-1 py-1">
-            <button className="grid h-10 w-10 place-items-center rounded-full text-marrom hover:bg-marrom/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul" aria-label="Mês anterior" onClick={() => setCiclo(moverCiclo(ciclo, -1))}>
+          <div className="mx-auto inline-flex items-center gap-1 rounded-[18px] bg-white px-1.5 py-1.5 shadow-[0_8px_24px_-12px_rgb(0_0_0/.5)]">
+            <button className="grid h-11 w-11 place-items-center rounded-xl bg-[#f3efe6] text-marrom hover:bg-[#e8dfca] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" aria-label="Mês anterior" onClick={() => setCiclo(moverCiclo(ciclo, -1))}>
               <ChevronLeft size={20} />
             </button>
             <div className="min-w-[10.5rem] px-2 text-sm font-semibold capitalize text-marrom" aria-live="polite">
               {nomeCiclo(ciclo)} {ano}
             </div>
-            <button className="grid h-10 w-10 place-items-center rounded-full text-marrom hover:bg-marrom/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul" aria-label="Próximo mês" onClick={() => setCiclo(moverCiclo(ciclo, 1))}>
+            <button className="grid h-11 w-11 place-items-center rounded-xl bg-[#f3efe6] text-marrom hover:bg-[#e8dfca] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none" aria-label="Próximo mês" onClick={() => setCiclo(moverCiclo(ciclo, 1))}>
               <ChevronRight size={20} />
             </button>
           </div>

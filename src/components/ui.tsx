@@ -16,8 +16,8 @@ export function Linhas({ cores, w = 6, children, className = '' }: { cores: stri
 /** Painel com moldura em degradê sazonal e miolo creme */
 export function Painel({ cores, children, className = '' }: { cores: string[]; children: ReactNode; className?: string }) {
   return (
-    <Linhas cores={cores} w={5} className={`rounded-sm ${className}`}>
-      <div className="bg-creme p-4 sm:p-5">{children}</div>
+    <Linhas cores={cores} w={5} className={`rounded-[28px] [&>div]:rounded-[23px] [&>div>div]:rounded-[18px] ${className}`}>
+      <div className="rounded-[13px] bg-white p-4 sm:p-5">{children}</div>
     </Linhas>
   )
 }
@@ -40,5 +40,5 @@ export function Titulo({ children, className = '' }: { children: ReactNode; clas
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border-2 border-dashed border-marrom/25 p-4 text-sm text-marrom/70">{children}</p>
+  return <p className="rounded-[var(--ocp-raio-campo)] bg-[#f3efe6] p-4 text-sm text-marrom/75">{children}</p>
 }

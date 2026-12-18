@@ -51,7 +51,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
                 <ul className="space-y-2">
                   {guias.map((g) => (
                     <li key={g.id}>
-                      <button onClick={() => { setAberto(g.id); window.scrollTo({ top: 0 }) }} className="flex w-full items-center gap-3 rounded-lg bg-white/70 px-3 py-3 text-left hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul">
+                      <button onClick={() => { setAberto(g.id); window.scrollTo({ top: 0 }) }} className="flex w-full items-center gap-3 cartao !px-3 !py-3 text-left hover:bg-[#fffdf8] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-azul">
                         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${dados.lidos.includes(g.id) ? 'bg-oliva text-white' : 'bg-marrom/10'}`}>{dados.lidos.includes(g.id) ? <Check size={16} /> : <BookOpen size={16} />}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold leading-snug">{g.titulo}</span>
@@ -86,11 +86,11 @@ function Leitura({ guia, lido, onVoltar, onLido, onAcao, mes }: { guia: Guia; li
           if (b.t === 'p') return <p key={i}>{b.texto}</p>
           if (b.t === 'h') return <h3 key={i} className="titulo pt-2 text-2xl">{b.texto}</h3>
           if (b.t === 'lista') return <ul key={i} className="list-disc space-y-1.5 pl-5">{b.itens.map((it) => <li key={it}>{it}</li>)}</ul>
-          return <p key={i} className="rounded-lg bg-ouro/25 p-4 text-[15px] font-medium">{b.texto}</p>
+          return <p key={i} className="cartao bg-[#fff4d6] text-[15px] font-medium">{b.texto}</p>
         })}
       </div>
       <div className="mt-8 space-y-3 border-t-2 border-marrom/20 pt-6">
-        <button className="btn w-full sm:w-auto" onClick={onAcao}>{guia.acao.rotulo} <span className="opacity-70">· {NOMES_AREA[guia.acao.area]}</span> <ArrowRight size={16} /></button>
+        <button className="btn btn-largo" onClick={onAcao}>{guia.acao.rotulo} <span className="opacity-70">· {NOMES_AREA[guia.acao.area]}</span> <ArrowRight size={16} /></button>
         <div>
           <button className="btn-claro" aria-pressed={lido} onClick={() => onLido(!lido)}>{lido ? <><Check size={16} /> Lido</> : 'Marcar como lido'}</button>
         </div>
