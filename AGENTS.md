@@ -71,7 +71,7 @@ Cada mês tem paleta própria em `src/lib/meses.ts`, montada com as cores do cal
 - "O ano" = 12 mini-calendários, cada um na cor forte do seu mês.
 - Caixa: resumo em blocos, contador do próximo vencimento em fonte de pontos (Doto), teto como anel por categoria, campo rápido "Quanto saiu?" que abre o resto do formulário.
 - Educativo: anel de progresso, carrossel "Vídeos de 1 minuto", guia em destaque, trilhas em cartões com progresso (tocar filtra a lista), abas grandes com contagem, guias em pílulas com botão de play e selo "novo" (`NOVOS`).
-- Vídeos do Educativo: `src/content/videos.ts` (roteiro por guia: cenas `abre`, `lista`, `calendario`, `barras`, `pote`, `simbolos`, `degraus`, `criterio`, `fim`, cada uma com `legenda`) desenhados por `src/components/VideoGuia.tsx` em SVG/CSS (sem arquivo de vídeo): barrinhas tipo stories, toque nas laterais pula, legenda sempre visível, narração opcional pela voz do aparelho (pt-BR), botão de ação no fim. Guia novo = roteiro novo.
+- Vídeos do Educativo: `src/content/videos.ts` (roteiro por guia: cenas `abre`, `lista`, `calendario`, `barras`, `pote`, `simbolos`, `degraus`, `criterio`, `fim`, cada uma com `legenda`) desenhados por `src/components/VideoGuia.tsx` em SVG/CSS (sem arquivo de vídeo): barrinhas tipo stories, toque nas laterais pula, legenda sempre visível, sem narração: trilha lo-fi no clima OCP gerada na hora por Web Audio (`src/lib/trilha.ts`, ligada por padrão, botão de som, "pling" na troca de cena), botão de ação no fim. Guia novo = roteiro novo.
 - Pílula "Anotar +" no centro do menu abre a captura rápida (gasto, marco, ideia).
 
 ## Publicação

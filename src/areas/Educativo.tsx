@@ -201,7 +201,7 @@ function Leitura({ guia, lido, onVoltar, onLido, onAcao, mes, autoplay }: { guia
       {VIDEOS[guia.id] && (
         <div className="mb-7">
           <VideoGuia key={guia.id} cenas={VIDEOS[guia.id].map((c) => ({ ...c, fundo: c.fundo ?? FUNDO_TRILHA[guia.trilha] }))} autoplay={autoplay} onAcao={onAcao} rotuloAcao={guia.acao.rotulo} />
-          <p className="mono mt-2 text-center text-[10px] text-marrom/60">vídeo de {duracaoVideo(guia.id)} s · toque nas laterais pra pular · o alto-falante liga a narração</p>
+          <p className="mono mt-2 text-center text-[10px] text-marrom/60">vídeo de {duracaoVideo(guia.id)} s · com trilha sonora · toque nas laterais pra pular</p>
         </div>
       )}
       <div className="space-y-4 text-[16px] leading-relaxed">

@@ -1,34 +1,40 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import type { Cena } from '../content/videos'
+import { Trilha } from '../lib/trilha'
 
 /**
  * "Vídeo" animado de um guia: cenas em SVG/CSS (leves, nítidas em qualquer tela),
- * com barrinhas tipo stories, legenda e narração opcional na voz do aparelho.
+ * com barrinhas tipo stories, legenda e trilha sonora lo-fi gerada na hora (sem narração).
  */
 export function VideoGuia({ cenas, autoplay = false, onAcao, rotuloAcao }: { cenas: Cena[]; autoplay?: boolean; onAcao?: () => void; rotuloAcao?: string }) {
   const [i, setI] = useState(0)
   const [tocando, setTocando] = useState(autoplay)
   const [fim, setFim] = useState(false)
-  const [voz, setVoz] = useState(false)
+  const [som, setSom] = useState(true)
   const [t, setT] = useState(0) // ms dentro da cena
   const ref = useRef({ ultimo: 0, raf: 0 })
   const cena = cenas[i]
   const dur = (cena.dur ?? 5.5) * 1000
   const reduzido = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-  const falar = useCallback((texto: string) => {
-    if (!voz || !('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(texto)
-    u.lang = 'pt-BR'; u.rate = 1.05
-    const v = window.speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith('pt'))
-    if (v) u.voice = v
-    window.speechSynthesis.speak(u)
-  }, [voz])
-
-  useEffect(() => { if (tocando) falar(cena.legenda) }, [i, tocando, voz]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel() }, [])
+  // trilha sonora (lo-fi OCP), ligada por padrão; sempre começa num toque da pessoa
+  const trilha = useRef<Trilha | null>(null)
+  const somLigado = useRef(som)
+  somLigado.current = som
+  useEffect(() => {
+    if (tocando && som) {
+      // abriu já tocando (veio de um toque no carrossel): cria aqui mesmo
+      if (!trilha.current && ('AudioContext' in window || 'webkitAudioContext' in window)) trilha.current = new Trilha()
+      trilha.current?.tocar().catch(() => null)
+    } else trilha.current?.pausar()
+  }, [tocando, som])
+  useEffect(() => { if (i > 0) trilha.current?.pling() }, [i])
+  useEffect(() => () => trilha.current?.fechar(), [])
+  const garantirTrilha = () => {
+    if (!trilha.current && typeof window !== 'undefined' && ('AudioContext' in window || 'webkitAudioContext' in window)) trilha.current = new Trilha()
+    if (somLigado.current) trilha.current?.tocar().catch(() => null)
+  }
 
   useEffect(() => {
     if (!tocando) return
@@ -50,10 +56,11 @@ export function VideoGuia({ cenas, autoplay = false, onAcao, rotuloAcao }: { cen
     return () => cancelAnimationFrame(ref.current.raf)
   }, [tocando, i, dur, cenas.length])
 
-  const ir = (n: number) => { setI(Math.max(0, Math.min(cenas.length - 1, n))); setT(0); setFim(false); if (!tocando) setTocando(true) }
+  const ir = (n: number) => { garantirTrilha(); setI(Math.max(0, Math.min(cenas.length - 1, n))); setT(0); setFim(false); if (!tocando) setTocando(true) }
   const alternar = () => {
-    if (fim) { setI(0); setT(0); setFim(false); setTocando(true); return }
-    setTocando((v) => { if (v && 'speechSynthesis' in window) window.speechSynthesis.cancel(); return !v })
+    if (fim) { garantirTrilha(); setI(0); setT(0); setFim(false); setTocando(true); return }
+    if (!tocando) garantirTrilha()
+    setTocando((v) => !v)
   }
 
   return (
@@ -84,11 +91,9 @@ export function VideoGuia({ cenas, autoplay = false, onAcao, rotuloAcao }: { cen
         <button onClick={alternar} className="grid h-11 w-11 place-items-center rounded-full bg-marrom text-creme shadow-[0_6px_14px_-8px_rgb(0_0_0/.6)]" aria-label={fim ? 'Ver de novo' : tocando ? 'Pausar' : 'Assistir'}>
           {fim ? <RotateCcw size={18} /> : tocando ? <Pause size={18} /> : <Play size={18} className="translate-x-[1px]" />}
         </button>
-        {'speechSynthesis' in (typeof window !== 'undefined' ? window : {}) && (
-          <button onClick={() => { setVoz((v) => { if (v) window.speechSynthesis.cancel(); return !v }) }} className="grid h-11 w-11 place-items-center rounded-full bg-white/85 backdrop-blur" aria-label={voz ? 'Tirar a narração' : 'Ouvir a narração'} aria-pressed={voz}>
-            {voz ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          </button>
-        )}
+        <button onClick={() => { setSom((v) => { const n = !v; somLigado.current = n; if (n && tocando) garantirTrilha(); return n }) }} className="grid h-11 w-11 place-items-center rounded-full bg-white/85 backdrop-blur" aria-label={som ? 'Tirar o som' : 'Ligar o som'} aria-pressed={som}>
+          {som ? <Volume2 size={18} /> : <VolumeX size={18} />}
+        </button>
         <span className="mono ml-auto rounded-full bg-white/80 px-2 py-1 text-[10px]">{i + 1}/{cenas.length}</span>
         {fim && onAcao && <button onClick={onAcao} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-lima px-4 text-sm font-bold">{rotuloAcao ?? 'Fazer agora'} <ArrowRight size={16} /></button>}
       </div>
