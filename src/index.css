@@ -69,3 +69,35 @@ input[type="date"].campo::-webkit-date-and-time-value { text-align: left; margin
   background-size: 16px 16px, 160px 160px, 100% 100%;
   background-position: 12px 10px, 0 0, 0 0;
 }
+
+/* ————— vídeos animados do Educativo ————— */
+.video-guia .anima { animation-duration: .7s; animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.9,.25,1.1); }
+.video-guia .pausado .anima { animation-play-state: paused; }
+.video-guia .sem-movimento .anima { animation: none !important; opacity: 1 !important; transform: none !important; }
+.video-guia .sobe { animation-name: v-sobe; }
+.video-guia .aparece { animation-name: v-aparece; animation-duration: .5s; }
+.video-guia .entra { animation-name: v-entra; }
+.video-guia .marca { animation-name: v-pinga; animation-duration: .5s; }
+.video-guia .pinga { animation-name: v-pinga; animation-duration: .55s; }
+.video-guia .enche { animation-name: v-enche; animation-duration: 1.1s; transform-origin: left; }
+.video-guia .cresce { animation-name: v-cresce; animation-duration: .8s; }
+.video-guia .gira { animation-name: v-gira; animation-duration: .8s; }
+.video-guia .sobe-liquido { animation-name: v-liquido; animation-duration: 1.6s; animation-timing-function: cubic-bezier(.3,.7,.3,1); }
+.video-guia .flutua { animation: v-flutua 6s ease-in-out infinite alternate; }
+@keyframes v-sobe { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes v-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v-entra { from { opacity: 0; transform: translateX(-22px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes v-pinga { 0% { opacity: 0; transform: scale(.2); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes v-enche { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes v-cresce { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes v-gira { from { opacity: 0; transform: rotate(-120deg) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes v-liquido { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes v-flutua { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-14px, 18px) rotate(12deg); } }
+/* capinhas dos vídeos */
+.mini .mini-sobe { animation: mini-sobe 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: bottom; }
+.mini .mini-pulsa { animation: mini-pulsa 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mini .mini-entra { animation: mini-entra 3s ease-in-out infinite; }
+@keyframes mini-sobe { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+@keyframes mini-pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@keyframes mini-entra { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .55; transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .mini * { animation: none !important; } }
