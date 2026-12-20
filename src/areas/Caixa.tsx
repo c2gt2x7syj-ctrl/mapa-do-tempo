@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Copy, Lock, LockOpen, Plus, Trash2, Unlock } from 'lucide-react'
+import { Check, Copy, Lock, LockOpen, Minus, PiggyBank, Plus, Trash2, Unlock } from 'lucide-react'
 import { COR_TIPO_LANC, iconeCategoria, TIPOS_MARCO } from '../lib/catalogo'
 import { AnoEmNumeros, Caixinhas, Metas } from './Poupanca'
-import type { Ciclo, Dados, Intencao, Lancamento, StatusLanc, TipoLanc } from '../types'
-import { Titulo, Vazio } from '../components/ui'
-import { brl, dataNoCiclo, formatarData, hoje, lerValor, moverCiclo, novoId, nomeCiclo, statusFinal, TIPOS_LANC } from '../lib/util'
-import { comparativo, fixosParaCopiar, realizado, resumoDoCiclo, usoDoTeto } from '../lib/finance'
+import type { Ciclo, Dados, Intencao, Lancamento, TipoLanc } from '../types'
+import { Folha, Titulo, Vazio } from '../components/ui'
+import { brl, dataNoCiclo, formatarData, hoje, iso, lerValor, moverCiclo, novoId, nomeCiclo, statusFinal } from '../lib/util'
+import { comparativo, fixosParaCopiar, resumoDoCiclo, usoDoTeto } from '../lib/finance'
 
 const CATEGORIAS: Record<TipoLanc, string[]> = {
   entrada: ['Projeto', 'Salário / pró-labore', 'Venda', 'Outros'],
@@ -23,7 +23,6 @@ interface Props {
 }
 
 export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Props) {
-  const refValor = useRef<HTMLInputElement>(null)
   const refTeto = useRef<HTMLInputElement>(null)
   const refFech = useRef<HTMLElement>(null)
   const refCopiar = useRef<HTMLButtonElement>(null)
@@ -36,12 +35,15 @@ export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Pro
   const fechamento = dados.fechamentos[ciclo]
 
   const [editandoTeto, setEditandoTeto] = useState(false)
+  // folha de lançamento: novo (com tipo sugerido) ou edição
+  const [folha, setFolha] = useState<{ tipo?: TipoLanc; editar?: Lancamento } | null>(null)
+  const [filtro, setFiltro] = useState<'tudo' | 'saidas' | 'entradas' | 'previstos'>('tudo')
   const [destaqueCopiar, setDestaqueCopiar] = useState(false)
 
   useEffect(() => {
     if (intencao.area !== 'caixa') return
     const p = intencao.painel
-    if (p === 'novo-lancamento') setTimeout(() => refValor.current?.focus(), 80)
+    if (p === 'novo-lancamento') setFolha({ tipo: 'saida_variavel' })
     if (p === 'teto') { setEditandoTeto(true); setTimeout(() => refTeto.current?.focus(), 80) }
     if (p === 'metas' || p === 'nova-caixinha') setTimeout(() => document.getElementById(p === 'metas' ? 'c-metas' : 'c-cx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
     if (p === 'nova-caixinha') setTimeout(() => (document.querySelector('[data-nova-caixinha]') as HTMLButtonElement | null)?.click(), 400)
@@ -65,7 +67,7 @@ export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Pro
 
   return (
     <div className="grid gap-9 lg:grid-cols-2 lg:items-start lg:gap-10">
-      <div className="space-y-9">
+      <div className="min-w-0 space-y-9">
       {/* resumo em blocos */}
       <section aria-labelledby="c-res">
         <Titulo className="mb-3 capitalize"><span id="c-res">{nomeCiclo(ciclo)}</span></Titulo>
@@ -86,51 +88,54 @@ export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Pro
 
       {/* lançamentos */}
       <section aria-labelledby="c-lanc">
-        <Titulo className="mb-3"><span id="c-lanc">Lançamentos</span></Titulo>
-        <FormLancamento inputRef={refValor} ciclo={ciclo} marcos={marcosDoMes.map((m) => ({ id: m.id, titulo: m.titulo }))} onSalvar={(l) => alterar((d) => ({ ...d, lancamentos: [...d.lancamentos, l] }))} />
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button ref={refCopiar} className={`btn-claro ${destaqueCopiar ? '!border-laranja' : ''}`} onClick={() => { const n = copiarFixos(); setMsgCopia(n ? `${n} saída(s) fixa(s) copiada(s) de ${nomeCiclo(moverCiclo(ciclo, -1))}.` : `Nada novo para copiar de ${nomeCiclo(moverCiclo(ciclo, -1))}.`) }}>
-            <Copy size={16} /> Copiar fixos do mês anterior
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <Titulo><span id="c-lanc">Lançamentos</span></Titulo>
+          <button ref={refCopiar} className={`btn-mini ${destaqueCopiar ? '!border-laranja' : ''}`} onClick={() => { const n = copiarFixos(); setMsgCopia(n ? `${n} conta(s) fixa(s) copiada(s) de ${nomeCiclo(moverCiclo(ciclo, -1))}.` : `Nada novo pra copiar de ${nomeCiclo(moverCiclo(ciclo, -1))}.`) }}>
+            <Copy size={14} /> Copiar fixas
           </button>
-          <span className="text-xs text-marrom/70" role="status">{msgCopia}</span>
+        </div>
+        {msgCopia && <p className="-mt-1 mb-3 text-xs text-marrom/70" role="status">{msgCopia}</p>}
+
+        {/* três gestos que resolvem quase tudo */}
+        <div className="grid grid-cols-3 gap-2">
+          {([['saida_variavel', 'Saiu', Minus], ['entrada', 'Entrou', Plus], ['reserva', 'Guardar', PiggyBank]] as const).map(([t, nome, I]) => (
+            <button key={t} onClick={() => setFolha({ tipo: t })} className="flex flex-col items-center gap-1.5 rounded-[18px] py-3 text-[14px] font-bold transition active:scale-[.97]" style={{ background: COR_TIPO_LANC[t] + '24' }}>
+              <span className="grid h-10 w-10 place-items-center rounded-full text-white" style={{ background: COR_TIPO_LANC[t] }}><I size={20} strokeWidth={2.5} /></span>
+              {nome}
+            </button>
+          ))}
         </div>
 
-        <div className="mt-4">
+        {/* filtros */}
+        {ordenados.length > 0 && (
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label="Mostrar">
+            {([['tudo', 'Tudo'], ['saidas', 'Saídas'], ['entradas', 'Entradas'], ['previstos', `Previstos (${doMes.filter((l) => l.status === 'previsto').length})`]] as const).map(([id, nome]) => (
+              <button key={id} role="radio" aria-checked={filtro === id} onClick={() => setFiltro(id)} className="filtro shrink-0">{nome}</button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-3">
           {ordenados.length === 0 ? (
-            <Vazio>Nenhum lançamento neste ciclo.</Vazio>
+            <Vazio>Nada lançado neste mês ainda. Toque em Saiu, Entrou ou Guardar: leva dez segundos.</Vazio>
           ) : (
-            <ul className="cartao !p-0 divide-y divide-marrom/10 overflow-hidden">
-              {ordenados.map((l) => {
-                const marco = dados.marcos.find((m) => m.id === l.marcoId)
-                const entrada = l.tipo === 'entrada'
-                return (
-                  <li key={l.id} className="flex items-center gap-3 px-3 py-3">
-                    {(() => { const I = iconeCategoria(l.categoria); const c = COR_TIPO_LANC[l.tipo]; return <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px]" style={{ background: c + '2e', color: c === '#f5b819' ? '#683c11' : c }}><I size={19} /></span> })()}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{l.categoria}</p>
-                      <p className="truncate text-xs text-marrom/70">{formatarData(l.data)} · {TIPOS_LANC[l.tipo]}{marco ? ` · ${marco.titulo}` : ''}</p>
-                    </div>
-                    <span className="flex shrink-0 flex-col items-end gap-1"><span className={`whitespace-nowrap text-[16px] font-bold ${entrada ? 'text-[#5d7d0d]' : ''}`}>{entrada ? '+' : '−'} {brl(l.valor)}</span>
-                    <button className={`min-h-[30px] rounded-lg px-2.5 text-xs font-bold ${realizado(l) ? 'bg-oliva/25 text-marrom' : 'bg-cinza text-marrom/70'}`} aria-label={`Status: ${l.status}. Toque para alternar`} onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))}>
-                      <span className="mono text-[10px]">{l.status}</span>
-                    </button></span>
-                    <button className="btn-mini !px-2" aria-label="Apagar lançamento" onClick={() => alterar((d) => ({ ...d, lancamentos: d.lancamentos.filter((x) => x.id !== l.id) }))}><Trash2 size={15} /></button>
-                  </li>
-                )
-              })}
-            </ul>
+            <ListaLancamentos lista={ordenados.filter((l) => filtro === 'tudo' || (filtro === 'entradas' ? l.tipo === 'entrada' : filtro === 'saidas' ? l.tipo === 'saida_fixa' || l.tipo === 'saida_variavel' : l.status === 'previsto'))}
+              dados={dados}
+              onAbrir={(l) => setFolha({ editar: l })}
+              onStatus={(l) => alterar((d) => ({ ...d, lancamentos: d.lancamentos.map((x) => (x.id === l.id ? { ...x, status: x.status === 'previsto' ? statusFinal(x.tipo) : 'previsto' } : x)) }))} />
           )}
         </div>
       </section>
 
-      {/* fechamento */}
-      <section ref={refFech} aria-labelledby="c-fech">
-        <Titulo className="mb-3"><span id="c-fech">Fechamento do ciclo</span></Titulo>
-        <Fechamento ciclo={ciclo} doMes={doMes} fechamento={fechamento} onFechar={(nota) => alterar((d) => ({ ...d, fechamentos: { ...d.fechamentos, [ciclo]: { fechadoEm: hoje(), nota } } }))} onReabrir={() => alterar((d) => { const f = { ...d.fechamentos }; delete f[ciclo]; return { ...d, fechamentos: f } })} />
-      </section>
+      {folha && (
+        <FolhaLancamento ciclo={ciclo} inicial={folha.editar} tipoInicial={folha.tipo} marcos={marcosDoMes.map((m) => ({ id: m.id, titulo: m.titulo }))}
+          onFechar={() => setFolha(null)}
+          onSalvar={(l) => { alterar((d) => ({ ...d, lancamentos: folha.editar ? d.lancamentos.map((x) => (x.id === l.id ? l : x)) : [...d.lancamentos, l] })); setFolha(null) }}
+          onApagar={folha.editar ? () => { const id = folha.editar!.id; alterar((d) => ({ ...d, lancamentos: d.lancamentos.filter((x) => x.id !== id) })); setFolha(null) } : undefined} />
+      )}
+
       </div>
-      <div className="space-y-9">
+      <div className="min-w-0 space-y-9">
       {/* teto */}
       <section aria-labelledby="c-teto">
         <div className="mb-3 flex items-end justify-between gap-3">
@@ -156,6 +161,11 @@ export default function Caixa({ dados, alterar, ciclo, setCiclo, intencao }: Pro
       <Metas dados={dados} alterar={alterar} ciclo={ciclo} />
       <Caixinhas dados={dados} alterar={alterar} />
       <AnoEmNumeros dados={dados} ciclo={ciclo} setCiclo={setCiclo} />
+      {/* fechamento */}
+      <section ref={refFech} aria-labelledby="c-fech">
+        <Titulo className="mb-3"><span id="c-fech">Fechamento do ciclo</span></Titulo>
+        <Fechamento ciclo={ciclo} doMes={doMes} fechamento={fechamento} onFechar={(nota) => alterar((d) => ({ ...d, fechamentos: { ...d.fechamentos, [ciclo]: { fechadoEm: hoje(), nota } } }))} onReabrir={() => alterar((d) => { const f = { ...d.fechamentos }; delete f[ciclo]; return { ...d, fechamentos: f } })} />
+      </section>
       </div>
     </div>
   )
@@ -244,92 +254,162 @@ function FormTeto({ atual, onSalvar, inputRef }: { atual?: number; onSalvar: (v:
   )
 }
 
-function FormLancamento({ ciclo, marcos, onSalvar, inputRef }: { ciclo: Ciclo; marcos: { id: string; titulo: string }[]; onSalvar: (l: Lancamento) => void; inputRef: React.RefObject<HTMLInputElement> }) {
-  const [tipo, setTipo] = useState<TipoLanc>('saida_variavel')
-  const [categoria, setCategoria] = useState(CATEGORIAS.saida_variavel[0])
-  const [valor, setValor] = useState('')
-  const [data, setData] = useState(hoje().startsWith(ciclo) ? hoje() : dataNoCiclo(ciclo, 1))
-  const [status, setStatus] = useState<StatusLanc>('pago')
-  const [marcoId, setMarcoId] = useState('')
+const NOME_TIPO: Record<TipoLanc, string> = { saida_variavel: 'Saiu', saida_fixa: 'Conta fixa', entrada: 'Entrou', reserva: 'Guardar' }
+
+/** valor digitado → exibição bonita enquanto digita */
+const prever = (t: string) => { const v = lerValor(t); return v > 0 ? brl(v) : '' }
+
+function FolhaLancamento({ ciclo, inicial, tipoInicial, marcos, onSalvar, onFechar, onApagar }: {
+  ciclo: Ciclo; inicial?: Lancamento; tipoInicial?: TipoLanc; marcos: { id: string; titulo: string }[]
+  onSalvar: (l: Lancamento) => void; onFechar: () => void; onApagar?: () => void
+}) {
+  const h = hoje()
+  const ontem = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d) })()
+  const [tipo, setTipo] = useState<TipoLanc>(inicial?.tipo ?? tipoInicial ?? 'saida_variavel')
+  const [categoria, setCategoria] = useState(inicial?.categoria ?? CATEGORIAS[inicial?.tipo ?? tipoInicial ?? 'saida_variavel'][0])
+  const [valor, setValor] = useState(inicial ? String(inicial.valor).replace('.', ',') : '')
+  const [data, setData] = useState(inicial?.data ?? (h.startsWith(ciclo) ? h : dataNoCiclo(ciclo, 1)))
+  const [feito, setFeito] = useState(inicial ? inicial.status !== 'previsto' : true)
+  const [marcoId, setMarcoId] = useState(inicial?.marcoId ?? '')
+  const [outra, setOutra] = useState(inicial ? !CATEGORIAS[inicial.tipo].includes(inicial.categoria) : false)
   const [msg, setMsg] = useState('')
-  const [expandido, setExpandido] = useState(false)
+  const refValor = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (!inicial) setTimeout(() => refValor.current?.focus(), 320) }, [inicial])
 
-  // ao trocar de mês, a data sugerida acompanha
-  useEffect(() => { setData(hoje().startsWith(ciclo) ? hoje() : dataNoCiclo(ciclo, 1)); setMarcoId('') }, [ciclo])
+  const trocarTipo = (t: TipoLanc) => { setTipo(t); setCategoria(CATEGORIAS[t][0]); setOutra(false) }
+  // data no futuro: por padrão fica como previsto
+  const mudarData = (d: string) => { setData(d); if (!inicial) setFeito(d <= h) }
+  const cor = COR_TIPO_LANC[tipo]
+  const v = lerValor(valor)
+  const verboFeito = tipo === 'entrada' ? 'Já recebi' : tipo === 'reserva' ? 'Já separei' : 'Já paguei'
 
-  const trocarTipo = (t: TipoLanc) => {
-    setTipo(t)
-    setCategoria(CATEGORIAS[t][0])
-    setStatus(statusFinal(t))
+  const salvar = () => {
+    if (!(v > 0)) { setMsg('Digite o valor, como 45 ou 1.250,50.'); refValor.current?.focus(); return }
+    if (!categoria.trim()) return setMsg('Escolha ou escreva a categoria.')
+    onSalvar({ id: inicial?.id ?? novoId(), tipo, categoria: categoria.trim(), valor: v, data, status: feito ? statusFinal(tipo) : 'previsto', marcoId: marcoId || undefined })
   }
-  const finais: StatusLanc[] = ['previsto', statusFinal(tipo)]
 
-  const aberto = valor.trim() !== '' || expandido
-  const CorT = COR_TIPO_LANC[tipo]
   return (
-    <form className="cartao space-y-4" onSubmit={(e) => {
-      e.preventDefault()
-      const v = lerValor(valor)
-      if (!(v > 0)) return setMsg('Digite o valor, como 45 ou 1.250,50.')
-      if (!data) return setMsg('Escolha a data.')
-      if (!categoria.trim()) return setMsg('Escolha ou escreva a categoria.')
-      onSalvar({ id: novoId(), tipo, categoria: categoria.trim(), valor: v, data, status, marcoId: marcoId || undefined })
-      setValor(''); setMsg(''); setExpandido(false)
-      inputRef.current?.focus()
-    }}>
-      {/* campo rápido: tipo + valor numa linha só */}
-      <div className="flex items-stretch gap-2">
-        <label className="relative flex shrink-0 items-center rounded-[14px] pl-3 pr-8 text-sm font-bold" style={{ background: CorT + '2e' }}>
-          <span className="sr-only">Tipo</span>
-          <span className="mr-1 h-2.5 w-2.5 rounded-full" style={{ background: CorT }} aria-hidden="true" />
-          <select value={tipo} onChange={(e) => trocarTipo(e.target.value as TipoLanc)} className="appearance-none bg-transparent py-3 pl-1 outline-none">
-            {(Object.keys(TIPOS_LANC) as TipoLanc[]).map((t) => <option key={t} value={t}>{TIPOS_LANC[t]}</option>)}
-          </select>
-          <ChevronDown size={16} className="pointer-events-none absolute right-2.5" aria-hidden="true" />
-        </label>
-        <label htmlFor="l-val" className="sr-only">Valor em reais</label>
-        <input id="l-val" ref={inputRef} className="campo min-w-0 flex-1 !text-[17px]" inputMode="decimal" autoComplete="off" value={valor} onFocus={() => setExpandido(true)} onChange={(e) => setValor(e.target.value)} placeholder={tipo === 'entrada' ? 'Quanto entrou?' : 'Quanto saiu?'} />
-      </div>
+    <Folha titulo={inicial ? 'Editar lançamento' : 'Novo lançamento'} onFechar={onFechar}>
+      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); salvar() }}>
+        {/* tipo */}
+        <div className="grid grid-cols-4 gap-1.5 rounded-full bg-cinza p-1" role="radiogroup" aria-label="Tipo">
+          {(['saida_variavel', 'saida_fixa', 'entrada', 'reserva'] as TipoLanc[]).map((t) => {
+            const on = tipo === t
+            return <button type="button" key={t} role="radio" aria-checked={on} onClick={() => trocarTipo(t)} className="h-10 rounded-full text-[13px] font-bold transition" style={on ? { background: COR_TIPO_LANC[t], color: COR_TIPO_LANC[t] === '#f5b819' ? '#683c11' : '#fff' } : undefined}>{NOME_TIPO[t]}</button>
+          })}
+        </div>
 
-      {aberto && (<>
-      <div>
-        <span className="rotulo">Categoria</span>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoria">
-          {CATEGORIAS[tipo].map((c) => { const I = iconeCategoria(c); const on = categoria === c; return (
-            <button type="button" key={c} role="radio" aria-checked={on} onClick={() => setCategoria(c)} className="filtro">
-              <I size={15} /> {c}
-            </button>
-          ) })}
-        </div>
-        {!CATEGORIAS[tipo].includes(categoria) || categoria === 'Outros' ? (
-          <input aria-label="Outra categoria" className="campo mt-2" value={categoria === 'Outros' ? '' : categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Escreva a categoria" maxLength={40} />
-        ) : null}
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+        {/* valor grande */}
+        <label className="block rounded-[22px] p-4 text-center" style={{ background: cor + '1f' }}>
+          <span className="mono block text-[10px] uppercase tracking-[.1em] text-marrom/60">{tipo === 'entrada' ? 'Quanto entrou' : tipo === 'reserva' ? 'Quanto separar' : 'Quanto saiu'}</span>
+          <span className="mt-1 flex items-baseline justify-center gap-2">
+            <span className="text-[24px] font-bold text-marrom/60">R$</span>
+            <input ref={refValor} inputMode="decimal" autoComplete="off" value={valor} onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))} placeholder="0,00" aria-label="Valor em reais"
+              className="w-[7ch] min-w-0 bg-transparent text-center text-[44px] font-black tracking-[-0.03em] text-marrom outline-none placeholder:text-marrom/25" />
+          </span>
+        </label>
+
+        {/* categoria */}
         <div>
-          <label className="rotulo" htmlFor="l-data">Data</label>
-          <input id="l-data" type="date" className="campo" value={data} onChange={(e) => setData(e.target.value)} />
+          <span className="rotulo">Categoria</span>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Categoria">
+            {CATEGORIAS[tipo].map((c) => { const I = iconeCategoria(c); const on = !outra && categoria === c; return (
+              <button type="button" key={c} role="radio" aria-checked={on} onClick={() => { setCategoria(c); setOutra(false) }} className="filtro"><I size={15} /> {c}</button>
+            ) })}
+            <button type="button" role="radio" aria-checked={outra} onClick={() => { setOutra(true); setCategoria('') }} className="filtro"><Plus size={15} /> Outra</button>
+          </div>
+          {outra && <input aria-label="Nome da categoria" autoFocus className="campo mt-2" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ex.: Presente, Farmácia, Freela" maxLength={40} />}
         </div>
+
+        {/* quando */}
         <div>
-          <span className="rotulo">Status</span>
-          <div className="abas grid-cols-2" role="radiogroup" aria-label="Status">
-            {finais.map((st) => <button type="button" key={st} role="radio" aria-checked={status === st} onClick={() => setStatus(st)} className="aba !min-h-[44px] !text-[13px]">{st}</button>)}
+          <span className="rotulo">Quando</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {h.startsWith(ciclo) && <button type="button" className="filtro" aria-pressed={data === h} onClick={() => mudarData(h)}>Hoje</button>}
+            {ontem.startsWith(ciclo) && <button type="button" className="filtro" aria-pressed={data === ontem} onClick={() => mudarData(ontem)}>Ontem</button>}
+            <label className="filtro relative" aria-pressed={data !== h && data !== ontem}>
+              {data !== h && data !== ontem ? formatarData(data) : 'Outro dia'}
+              <input type="date" aria-label="Escolher a data" className="absolute inset-0 opacity-0" value={data} onChange={(e) => e.target.value && mudarData(e.target.value)} />
+            </label>
           </div>
         </div>
-      </div>
-      {marcos.length > 0 && (
-        <div>
-          <label className="rotulo" htmlFor="l-marco">Ligado a um evento do Tempo (opcional)</label>
-          <select id="l-marco" className="campo" value={marcoId} onChange={(e) => setMarcoId(e.target.value)}>
-            <option value="">Nenhum</option>
-            {marcos.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}
-          </select>
-        </div>
-      )}
-      </>)}
-      {msg && <p className="text-sm text-laranja" role="alert">{msg}</p>}
-      {aberto && <button className="btn btn-largo" type="submit"><Plus size={16} /> Lançar</button>}
-    </form>
+
+        {/* já aconteceu? */}
+        <button type="button" role="switch" aria-checked={feito} onClick={() => setFeito((x) => !x)} className="flex w-full items-center gap-3 rounded-[18px] bg-cinza p-3 text-left">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold">{verboFeito}</span>
+            <span className="block text-[12px] text-marrom/65">{feito ? 'Entra no saldo livre agora.' : 'Fica como previsto: conta no saldo quando você marcar.'}</span>
+          </span>
+          <span className={`relative h-8 w-14 shrink-0 rounded-full transition ${feito ? '' : 'bg-marrom/20'}`} style={feito ? { background: cor } : undefined}>
+            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${feito ? 'left-7' : 'left-1'}`} />
+          </span>
+        </button>
+
+        {marcos.length > 0 && (
+          <div>
+            <label className="rotulo" htmlFor="l-marco">Ligado a um evento (opcional)</label>
+            <select id="l-marco" className="campo" value={marcoId} onChange={(e) => setMarcoId(e.target.value)}>
+              <option value="">Nenhum</option>
+              {marcos.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}
+            </select>
+          </div>
+        )}
+
+        {msg && <p className="text-sm font-semibold text-laranja" role="alert">{msg}</p>}
+        <button className="btn btn-largo" type="submit">{inicial ? 'Salvar mudanças' : v > 0 ? `Lançar ${prever(valor)}` : 'Lançar'}</button>
+        {onApagar && <button type="button" className="mx-auto flex items-center gap-1.5 text-[13px] font-semibold text-marrom/60" onClick={() => { if (window.confirm('Apagar este lançamento?')) onApagar() }}><Trash2 size={14} /> Apagar lançamento</button>}
+      </form>
+    </Folha>
+  )
+}
+
+/** lista agrupada por dia: toque na linha edita; o círculo marca pago/recebido */
+function ListaLancamentos({ lista, dados, onAbrir, onStatus }: { lista: Lancamento[]; dados: Dados; onAbrir: (l: Lancamento) => void; onStatus: (l: Lancamento) => void }) {
+  const h = hoje()
+  const ontem = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d) })()
+  const dias = [...new Set(lista.map((l) => l.data))]
+  if (!lista.length) return <p className="py-4 text-sm text-marrom/60">Nada nesse filtro.</p>
+  return (
+    <div className="space-y-4">
+      {dias.map((dia) => {
+        const doDia = lista.filter((l) => l.data === dia)
+        const total = doDia.reduce((s, l) => s + (l.tipo === 'entrada' ? l.valor : -l.valor), 0)
+        return (
+          <div key={dia}>
+            <div className="mb-1.5 flex items-baseline justify-between px-1">
+              <span className="text-[13px] font-bold">{dia === h ? 'Hoje' : dia === ontem ? 'Ontem' : formatarData(dia)}</span>
+              <span className="mono text-[10px] text-marrom/55">{total >= 0 ? '+' : '−'} {brl(Math.abs(total))}</span>
+            </div>
+            <ul className="overflow-hidden rounded-[18px] bg-cinza">
+              {doDia.map((l, k) => {
+                const marco = dados.marcos.find((m) => m.id === l.marcoId)
+                const entrada = l.tipo === 'entrada'
+                const c = COR_TIPO_LANC[l.tipo]
+                const I = iconeCategoria(l.categoria)
+                const previsto = l.status === 'previsto'
+                return (
+                  <li key={l.id} className={`flex items-center gap-3 px-3 py-2.5 ${k ? 'border-t border-marrom/10' : ''}`}>
+                    <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => onAbrir(l)}>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: c + '2e', color: c === '#f5b819' ? '#683c11' : c }}><I size={18} /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block truncate text-[15px] font-semibold ${previsto ? 'text-marrom/60' : ''}`}>{l.categoria}</span>
+                        <span className="block truncate text-[12px] text-marrom/60">{NOME_TIPO[l.tipo]}{previsto ? ' · previsto' : ''}{marco ? ` · ${marco.titulo}` : ''}</span>
+                      </span>
+                      <span className={`shrink-0 whitespace-nowrap text-[16px] font-bold ${entrada ? 'text-[#5d7d0d]' : ''} ${previsto ? 'opacity-55' : ''}`}>{entrada ? '+' : '−'} {brl(l.valor)}</span>
+                    </button>
+                    <button onClick={() => onStatus(l)} aria-pressed={!previsto} aria-label={previsto ? `Marcar ${l.categoria} como ${entrada ? 'recebido' : 'pago'}` : `Voltar ${l.categoria} pra previsto`}
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 transition ${previsto ? 'border-dashed border-marrom/40 text-transparent' : 'border-transparent text-white'}`} style={previsto ? undefined : { background: c }}>
+                      <Check size={15} strokeWidth={3} />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -349,29 +429,20 @@ function Fechamento({ ciclo, doMes, fechamento, onFechar, onReabrir }: { ciclo: 
       {vazio ? (
         <Vazio>Sem lançamentos neste ciclo para comparar ainda.</Vazio>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[340px] text-sm">
-            <caption className="sr-only">Planejado versus realizado</caption>
-            <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wider text-marrom/70">
-                <th className="pb-2 font-semibold">&nbsp;</th><th className="pb-2 text-right font-semibold">Planejado</th><th className="pb-2 text-right font-semibold">Realizado</th><th className="pb-2 text-right font-semibold">Dif.</th>
-              </tr>
-            </thead>
-            <tbody>
-              {linhas.map((l) => (
-                <tr key={l.nome} className="border-t border-marrom/15">
-                  <th scope="row" className="py-2 text-left font-semibold">{l.nome}</th>
-                  <td className="py-2 text-right">{brl(l.plan)}</td><td className="py-2 text-right">{brl(l.real)}</td><td className="py-2 text-right">{dif(l.plan, l.real, l.entrada)}</td>
-                </tr>
-              ))}
-              <tr className="border-t-2 border-marrom/40 font-semibold">
-                <th scope="row" className="py-2 text-left">Saldo livre</th>
-                <td className="py-2 text-right">{brl(saldoPlan)}</td><td className="py-2 text-right">{brl(saldoReal)}</td><td className="py-2 text-right">{dif(saldoPlan, saldoReal, true)}</td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="mt-2 text-[11px] text-marrom/70">Planejado = tudo que foi lançado no mês. Realizado = só o que já foi pago ou recebido.</p>
-        </div>
+        <ul className="divide-y divide-marrom/10" aria-label="Planejado e realizado">
+          {[...linhas.map((l) => ({ ...l, total: false })), { nome: 'Saldo livre', plan: saldoPlan, real: saldoReal, entrada: true, total: true }].map((l) => (
+            <li key={l.nome} className={`flex items-center gap-3 py-2.5 ${l.total ? 'border-t-2 border-marrom/30' : ''}`}>
+              <span className="min-w-0 flex-1">
+                <span className={`block text-[14px] ${l.total ? 'font-bold' : 'font-semibold'}`}>{l.nome}</span>
+                <span className="mono block text-[10px] text-marrom/55">planejado {brl(l.plan)}</span>
+              </span>
+              <span className="text-right">
+                <span className="block text-[15px] font-bold tabular-nums">{brl(l.real)}</span>
+                <span className="block text-[11px]">{dif(l.plan, l.real, l.entrada)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
       <div className="mt-4">
         <label className="rotulo" htmlFor="f-nota">O que esse ciclo ensinou (uma ou duas linhas)</label>

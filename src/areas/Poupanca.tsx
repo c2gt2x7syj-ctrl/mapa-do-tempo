@@ -106,11 +106,11 @@ export function AnoEmNumeros({ dados, ciclo, setCiclo }: { dados: Dados; ciclo: 
     <section aria-labelledby="c-ano">
       <Titulo className="mb-3"><span id="c-ano">{ano} em números</span></Titulo>
       <div className="cartao overflow-x-auto !px-3">
-        <table className="w-full min-w-[340px] text-[13px]">
+        <table className="w-full text-[12px] tabular-nums">
           <caption className="sr-only">Entradas, saídas, sobra e acumulado de cada mês</caption>
           <thead>
             <tr className="mono text-left text-[10px] text-marrom/60">
-              <th className="pb-2 pl-2 font-medium">Mês</th><th className="pb-2 text-right font-medium">Entrou</th><th className="pb-2 text-right font-medium">Saiu</th><th className="pb-2 text-right font-medium">Sobra</th><th className="pb-2 pr-2 text-right font-medium">Acumulado</th>
+              <th className="pb-2 pl-2 font-medium">Mês</th><th className="pb-2 text-right font-medium">Entrou</th><th className="pb-2 text-right font-medium">Saiu</th><th className="pb-2 pr-2 text-right font-medium sm:pr-0">Sobra</th><th className="hidden pb-2 pr-2 text-right font-medium sm:table-cell">Acumulado</th>
             </tr>
           </thead>
           <tbody>
@@ -124,12 +124,12 @@ export function AnoEmNumeros({ dados, ciclo, setCiclo }: { dados: Dados; ciclo: 
                 <td className="py-2 text-right">{m.temLancamento ? brl(m.entradas) : '—'}</td>
                 <td className="py-2 text-right">{m.temLancamento ? brl(m.saidas) : '—'}</td>
                 <td className={`py-2 text-right ${m.temLancamento && m.sobra < 0 ? 'text-laranja' : ''}`}>{m.temLancamento ? brl(m.sobra) : '—'}</td>
-                <td className="py-2 pr-2 text-right">{m.temLancamento ? brl(m.acumulado) : '—'}</td>
+                <td className="hidden py-2 pr-2 text-right sm:table-cell">{m.temLancamento ? brl(m.acumulado) : '—'}</td>
               </tr>
             ))}
             <tr className="border-t-2 border-marrom/30 font-bold">
               <th scope="row" className="py-2 pl-2 text-left">Ano</th>
-              <td className="py-2 text-right">{brl(total.e)}</td><td className="py-2 text-right">{brl(total.s)}</td><td className="py-2 text-right" colSpan={2}>guardou {brl(total.g)}</td>
+              <td className="py-2 text-right">{brl(total.e)}</td><td className="py-2 text-right">{brl(total.s)}</td><td className="py-2 text-right">{brl(total.g)}</td><td className="hidden sm:table-cell" />
             </tr>
           </tbody>
         </table>
