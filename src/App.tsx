@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { User, CalendarDays, Cloud, CloudOff, Download, GraduationCap, Lightbulb, LogOut, Minus, Plus, Upload, Wallet, X, CalendarPlus } from 'lucide-react'
+import { User, Bell, CalendarDays, ChevronDown, Cloud, CloudOff, Download, GraduationCap, HardDrive, Info, Lightbulb, Plus, Upload, Wallet, X, CalendarPlus } from 'lucide-react'
 import { useConta, type EstadoSync } from './lib/useConta'
 import { URL_CRIAR_CONTA } from './lib/conta'
 import type { Area, Ciclo, Intencao, Painel } from './types'
@@ -8,6 +8,7 @@ import Tempo from './areas/Tempo'
 import Caixa from './areas/Caixa'
 import { LinguaIdeias } from './components/LinguaIdeias'
 import { PainelAvisos } from './components/PainelAvisos'
+import { CartaoConvite, Perfil } from './components/Perfil'
 import { Agendas } from './components/Agendas'
 import { useFontes } from './lib/integracoes'
 import Educativo from './areas/Educativo'
@@ -23,7 +24,7 @@ const ABAS: { id: Area; nome: string; Icone: typeof Wallet }[] = [
 
 const AREAS: Area[] = ['tempo', 'caixa', 'educativo', 'conta']
 function areaDoHash(): Area {
-  const a = window.location.hash.replace('#/', '') as Area
+  const a = window.location.hash.replace('#/', '').split('/')[0] as Area
   return AREAS.includes(a) ? a : 'tempo'
 }
 
@@ -81,30 +82,18 @@ export default function App() {
         {area === 'educativo' && <Educativo dados={dados} alterar={alterar} ciclo={ciclo} irPara={irPara} />}
         {area === 'conta' && (
         <section aria-labelledby="t-conta" className="mx-auto max-w-2xl space-y-2">
-          <h2 id="t-conta" className="titulo mb-3">Conta e ajustes</h2>
+          <h2 id="t-conta" className="sr-only">Perfil e ajustes</h2>
         {erroSalvar && <p className="rounded-[18px] bg-laranja/15 p-3 text-sm font-semibold text-laranja" role="alert">Não consegui salvar neste navegador (armazenamento cheio ou bloqueado). Baixe o backup agora.</p>}
-        <Bloco titulo="Sua conta" id="sua-conta" abertoInicial>
-          {sessao ? (
-            <div className="space-y-3">
-              <p className="text-sm text-marrom/80">Conectado como <b className="text-marrom">{sessao.nome ?? sessao.email}</b>{sessao.nome ? ` (${sessao.email})` : ''}. É a mesma conta do Adesivos Ocupretar.</p>
-              <StatusSync estado={estado} />
-              <button className="btn-claro" onClick={fazerLogout}><LogOut size={16} /> Sair</button>
-              <p className="text-xs text-marrom/60">Ao sair, os dados continuam neste aparelho e na conta.</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-marrom/80">Entre com sua conta Ocupretar (a mesma do Adesivos) pra ter seus dados em qualquer aparelho. Sem conta, tudo continua funcionando só neste navegador.</p>
-              <button className="btn" onClick={() => setEntrando(true)}>Entrar</button>
-            </div>
-          )}
-        </Bloco>
-        <Bloco titulo="Agendas e apps" id="agendas" abertoInicial>
+        <Perfil dados={dados} nome={sessao?.nome} email={sessao?.email} status={sessao ? <StatusSync estado={estado} /> : undefined} onEntrar={() => setEntrando(true)} onSair={fazerLogout} />
+        <div className="pt-2"><CartaoConvite /></div>
+        <p className="mono px-1 pb-1 pt-5 text-[10px] uppercase tracking-[.12em] text-marrom/55">Ajustes</p>
+        <Bloco titulo="Agendas e apps" descricao="Google Agenda, Notion, iPhone, Outlook" Icone={CalendarDays} id="agendas">
           <Agendas dados={dados} alterar={alterar} logado={!!sessao} onEntrar={() => setEntrando(true)} sincronizar={sincronizar} ocupadas={ocupadas} />
         </Bloco>
-        <Bloco titulo="Avisos" id="avisos" abertoInicial>
+        <Bloco titulo="Avisos e alarmes" descricao="O que chega no celular e quando" Icone={Bell} id="avisos">
           <PainelAvisos dados={dados} />
         </Bloco>
-        <Bloco titulo="Backup">
+        <Bloco titulo="Backup" descricao="Uma cópia dos seus dados em arquivo" Icone={HardDrive}>
           <p className="mb-3 text-sm text-marrom/75">Uma cópia dos seus dados em arquivo. Serve pra guardar ou levar pra outro aparelho sem usar a conta.</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-claro" onClick={() => { exportarJson(dados); setMsgBackup('Backup baixado.') }}><Download size={16} /> Exportar backup</button>
@@ -113,7 +102,7 @@ export default function App() {
           </div>
           <p className="mt-2 min-h-[1.2em] text-sm" role="status">{msgBackup}</p>
         </Bloco>
-        <Bloco titulo="Sobre o Mapa do Tempo">
+        <Bloco titulo="Sobre o Mapa do Tempo" descricao="Da família Ocupretar" Icone={Info}>
           <p className="text-sm text-marrom/75">O calendário da Ocupretar pra organizar sem se cobrar: tempo, dinheiro e um educativo gratuito. Mesma família do Adesivos Ocupretar e do Radar Clip.</p>
         </Bloco>
         </section>
@@ -170,15 +159,26 @@ export default function App() {
 }
 
 /** bloco que abre e fecha, com + e − */
-function Bloco({ titulo, children, id, abertoInicial = false }: { titulo: string; children: React.ReactNode; id?: string; abertoInicial?: boolean }) {
+function Bloco({ titulo, descricao, Icone, children, id, abertoInicial = false }: { titulo: string; descricao?: string; Icone?: typeof Wallet; children: React.ReactNode; id?: string; abertoInicial?: boolean }) {
   const [aberto, setAberto] = useState(abertoInicial)
+  // abre sozinho quando alguém pede essa parte (ex.: "Me avisar quando estiver chegando")
+  useEffect(() => {
+    if (!id) return
+    const ver = () => { if (location.hash === `#/conta/${id}`) setAberto(true) }
+    ver(); window.addEventListener('hashchange', ver)
+    return () => window.removeEventListener('hashchange', ver)
+  }, [id])
   return (
     <section id={id} className="scroll-mt-4 rounded-[20px] bg-cinza">
-      <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="flex w-full items-center justify-between rounded-[20px] px-5 py-4 text-left text-[17px] font-bold focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
-        {titulo}
-        <span className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-marrom">{aberto ? <Minus size={16} /> : <Plus size={16} />}</span>
+      <button onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className="flex w-full items-center gap-3 rounded-[20px] p-3 pr-4 text-left focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+        {Icone && <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white"><Icone size={19} /></span>}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-bold leading-tight">{titulo}</span>
+          {descricao && <span className="mt-0.5 block truncate text-[13px] text-marrom/60">{descricao}</span>}
+        </span>
+        <ChevronDown size={18} className={`shrink-0 transition ${aberto ? 'rotate-180' : ''}`} />
       </button>
-      {aberto && <div className="px-5 pb-5">{children}</div>}
+      {aberto && <div className="px-4 pb-5 pt-1">{children}</div>}
     </section>
   )
 }

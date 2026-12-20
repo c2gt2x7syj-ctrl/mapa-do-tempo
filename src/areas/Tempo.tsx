@@ -172,7 +172,7 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
           <FolhaEvento m={m} dados={dados} onFechar={() => setAberto(null)} onSalvar={(x) => alterar((d) => ({ ...d, marcos: d.marcos.map((y) => (y.id === x.id ? x : y)) }))} onFeito={() => alternarFeito(m.id)} onApagar={() => apagarMarco(m.id)} />
         ) : null })()}
         {marcosDoMes.some((m) => !m.feito && m.data >= hojeIso) && !avisosLigados() && (
-          <button className="btn-mini mt-3" onClick={() => { irPara('conta'); setTimeout(() => document.getElementById('avisos')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120) }}>
+          <button className="btn-mini mt-3" onClick={() => { location.hash = '#/conta/avisos'; setTimeout(() => document.getElementById('avisos')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 200) }}>
             <Bell size={14} /> Me avisar quando estiver chegando
           </button>
         )}
