@@ -67,7 +67,7 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
           <h2 id="t-videos" className="text-[22px] font-bold tracking-[-0.02em]">Vídeos de 1 minuto</h2>
           <span className="mono text-[10px] text-marrom/60">arrasta pro lado</span>
         </div>
-        <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0">
+        <ul className="-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 lg:mx-0 lg:px-0">
           {videos.map((g) => {
             const cenas = VIDEOS[g.id]
             const capa = cenas[0]

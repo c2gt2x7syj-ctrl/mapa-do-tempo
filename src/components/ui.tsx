@@ -60,7 +60,7 @@ export function Passos({ titulo, passos }: { titulo: string; passos: { n: string
   return (
     <section aria-label={titulo}>
       <p className="mb-2.5 text-[15px] font-bold">{titulo}</p>
-      <ol className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+      <ol className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
         {passos.map((p) => {
           const corpo = (
             <>
