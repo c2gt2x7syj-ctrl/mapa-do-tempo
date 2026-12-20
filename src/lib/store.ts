@@ -28,6 +28,7 @@ export const migrar = (d: Dados): Dados => ({
   caixinhas: Array.isArray(d.caixinhas) ? d.caixinhas : [],
   movimentos: Array.isArray(d.movimentos) ? d.movimentos : [],
   fontes: Array.isArray(d.fontes) ? d.fontes : [],
+  perfil: d.perfil && typeof d.perfil === 'object' ? { foto: typeof d.perfil.foto === 'string' && d.perfil.foto.startsWith('data:image/') ? d.perfil.foto : undefined } : undefined,
 })
 
 function carregar(): Dados {

@@ -88,6 +88,8 @@ export interface Dados {
   movimentos: Movimento[]
   /** agendas e apps conectados (prazos e reuniões entram sozinhos) */
   fontes: Fonte[]
+  /** foto de perfil (JPEG 320 px em data URL) */
+  perfil?: { foto?: string }
 }
 
 export interface Caixinha {

@@ -6,7 +6,7 @@ import { PALETAS, paletaDoMes } from '../lib/meses'
 import { MESES, moverCiclo, nomeCiclo, parseCiclo } from '../lib/util'
 
 /** frase de abertura de cada mês: movimento sem pressão (verbo pra frente, nada de prazo, cobrança ou conta) */
-const FRASES = [
+export const FRASES = [
   'Só abre a página. Não precisa resolver o ano agora.',
   'Se o embalo vier, vai. Se não vier, tudo bem.',
   'O dia fica mais cheio. Guarda um canto só seu.',

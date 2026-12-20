@@ -90,6 +90,7 @@ export function juntar(conta: Dados, local: Dados): Dados {
     tetos: { ...local.tetos, ...conta.tetos },
     fechamentos: { ...local.fechamentos, ...conta.fechamentos },
     lidos: [...new Set([...conta.lidos, ...local.lidos])],
+    perfil: conta.perfil?.foto ? conta.perfil : local.perfil,
   }
 }
 

@@ -84,7 +84,7 @@ export default function App() {
         <section aria-labelledby="t-conta" className="mx-auto max-w-2xl space-y-2">
           <h2 id="t-conta" className="sr-only">Perfil e ajustes</h2>
         {erroSalvar && <p className="rounded-[18px] bg-laranja/15 p-3 text-sm font-semibold text-laranja" role="alert">Não consegui salvar neste navegador (armazenamento cheio ou bloqueado). Baixe o backup agora.</p>}
-        <Perfil dados={dados} nome={sessao?.nome} email={sessao?.email} status={sessao ? <StatusSync estado={estado} /> : undefined} onEntrar={() => setEntrando(true)} onSair={fazerLogout} />
+        <Perfil dados={dados} alterar={alterar} nome={sessao?.nome} email={sessao?.email} status={sessao ? <StatusSync estado={estado} /> : undefined} onEntrar={() => setEntrando(true)} onSair={fazerLogout} />
         <div className="pt-2"><CartaoConvite /></div>
         <p className="mono px-1 pb-1 pt-5 text-[10px] uppercase tracking-[.12em] text-marrom/55">Ajustes</p>
         <Bloco titulo="Agendas e apps" descricao="Google Agenda, Notion, iPhone, Outlook" Icone={CalendarDays} id="agendas">
@@ -122,9 +122,9 @@ export default function App() {
           </button>
           <BotaoArea {...ABAS[2]} ativo={area === 'educativo'} onClick={() => irPara('educativo')} />
           <button onClick={() => irPara('conta')} aria-label={sessao ? `Perfil: ${sessao.nome ?? sessao.email}` : 'Perfil'} aria-current={area === 'conta' ? 'page' : undefined}
-            className="grid h-12 w-12 place-items-center rounded-full border-2 border-marrom text-[16px] font-bold text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
+            className="grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-marrom text-[16px] font-bold text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
             style={{ background: sessao || area === 'conta' ? 'var(--mes-suave)' : 'transparent' }}>
-            {sessao ? (sessao.nome ?? sessao.email).slice(0, 1).toUpperCase() : <User size={20} />}
+            {dados.perfil?.foto ? <img src={dados.perfil.foto} alt="" className="h-full w-full rounded-full object-cover" /> : sessao ? (sessao.nome ?? sessao.email).slice(0, 1).toUpperCase() : <User size={20} />}
           </button>
         </div>
       </nav>
