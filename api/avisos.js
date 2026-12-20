@@ -89,7 +89,14 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return json(res, 405, { ok: false })
   // relógio (pg_cron a cada 5 min + cron diário da Vercel): alarmes na hora; resumos do dia a partir das 8h (regra no SQL)
   try {
-    const lote = (await rpc('mapa_push_lote2', { p_segredo: k.segredo, p_agora: new Date().toISOString() })) || []
+    let lote
+    try {
+      lote = (await rpc('mapa_push_lote2', { p_segredo: k.segredo, p_agora: new Date().toISOString() })) || []
+    } catch {
+      // banco ainda sem os alarmes (mapa_alarmes.sql não rodou): mantém o resumo diário de antes
+      if (horaBR() < 8) return json(res, 200, { ok: true, cedo: true })
+      lote = (await rpc('mapa_push_lote', { p_segredo: k.segredo, p_hoje: hojeBR() })) || []
+    }
     let enviados = 0
     for (let i = 0; i < lote.length; i += 20) {
       await Promise.all(lote.slice(i, i + 20).map(async (a) => {
