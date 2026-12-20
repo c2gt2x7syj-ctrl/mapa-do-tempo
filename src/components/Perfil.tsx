@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, LogIn, LogOut, MessageCircle, Send, User, UserPlus } from 'lucide-react'
+import { Check, Copy, LogIn, LogOut, MessageCircle, Send, Share2, User, UserPlus } from 'lucide-react'
 import type { Dados } from '../types'
 import { GUIAS } from '../content/guias'
 import { hoje } from '../lib/util'
@@ -33,11 +33,11 @@ export function Perfil({ dados, nome, email, status, onEntrar, onSair }: {
       <div className="relative h-24" style={{ background: 'linear-gradient(120deg, var(--mes-a), var(--mes-b) 55%, var(--mes-c))' }}>
         <span aria-hidden className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/25" />
         <span aria-hidden className="absolute bottom-3 right-16 h-8 w-8 rotate-45 rounded-[6px] bg-white/25" />
+        <div className="absolute right-3 top-3"><BotaoConvidar /></div>
       </div>
       <div className="relative -mt-12 px-5 pb-5">
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex items-end gap-3">
           <span className="grid h-24 w-24 place-items-center rounded-full border-4 border-cinza text-[38px] font-black mes-cheio" aria-hidden>{quem ? inicial : <User size={40} />}</span>
-          <BotaoConvidar compacto />
         </div>
         <h2 className="mt-3 text-[24px] font-bold leading-tight tracking-[-0.02em]">{quem ? `Oi, ${quem.split(' ')[0]}` : 'Seu Mapa'}</h2>
         <p className="mt-0.5 text-[14px] text-marrom/70">{email ?? 'Sem conta: seus dados ficam só neste aparelho.'}</p>
@@ -94,13 +94,14 @@ export function CartaoConvite() {
   )
 }
 
-/** botãozinho redondo de convite (no topo do perfil e onde mais precisar) */
-export function BotaoConvidar({ compacto = false }: { compacto?: boolean }) {
+/** botão de convite no canto do degradê: vidro claro, ícone de compartilhar */
+export function BotaoConvidar() {
   const [ok, setOk] = useState(false)
   return (
     <button onClick={async () => { const r = await convidar(); if (r !== 'nada') { setOk(true); setTimeout(() => setOk(false), 1800) } }}
-      className={`inline-flex h-11 items-center gap-2 rounded-full bg-lima px-4 text-[14px] font-bold transition active:scale-[.97] ${compacto ? 'mb-1' : ''}`}>
-      {ok ? <Check size={16} /> : <UserPlus size={16} />} {ok ? 'Link pronto' : 'Convidar'}
+      aria-label="Convidar amigos para o Mapa"
+      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/75 pl-3 pr-4 text-[13px] font-bold shadow-[0_6px_16px_-10px_rgb(84_20_44/.6)] backdrop-blur transition hover:bg-white active:scale-[.97] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
+      {ok ? <Check size={16} /> : <Share2 size={16} />} {ok ? 'Link pronto' : 'Convidar'}
     </button>
   )
 }
