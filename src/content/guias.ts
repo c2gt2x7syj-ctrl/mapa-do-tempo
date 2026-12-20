@@ -1,12 +1,12 @@
 import type { Guia } from '../types'
 
 export const TRILHAS = [
-  { id: 'comecando', nome: 'Começando a organizar', frase: 'Para quem quer tirar o mês da cabeça e pôr no papel.' },
-  { id: 'apertado', nome: 'Mês apertado', frase: 'Quando o dinheiro e o tempo não estão cabendo.' },
-  { id: 'projeto', nome: 'Planejando projeto ou viagem', frase: 'Algo com data e custo que precisa caber no ciclo.' },
-  { id: 'fechamento', nome: 'Fechamento de ciclo', frase: 'Olhar para trás sem drama e deixar o próximo mês mais leve.' },
-  { id: 'guardar', nome: 'Guardar dinheiro', frase: 'Metas em degraus, caixinhas com nome e um colchão pros meses fracos.' },
-  { id: 'rotina', nome: 'Tempo e descanso', frase: 'Semana que cabe, dias com tom e pausa no calendário.' },
+  { id: 'comecando', nome: 'Primeiros passos', frase: 'Do mês na cabeça ao mês no papel.', cor: '#ef5da0' },
+  { id: 'apertado', nome: 'Mês apertado', frase: 'Quando dinheiro e tempo não cabem.', cor: '#e84e1b' },
+  { id: 'projeto', nome: 'Projetos e viagens', frase: 'Data e custo cabendo no ciclo.', cor: '#14a8dc' },
+  { id: 'fechamento', nome: 'Fechar o mês', frase: 'Olhar pra trás sem drama.', cor: '#a46fd6' },
+  { id: 'guardar', nome: 'Guardar dinheiro', frase: 'Metas, caixinhas e reserva.', cor: '#7da313' },
+  { id: 'rotina', nome: 'Semana e descanso', frase: 'Dias com tom e pausa marcada.', cor: '#e5a800' },
 ]
 
 /**

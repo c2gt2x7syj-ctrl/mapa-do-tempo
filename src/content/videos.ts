@@ -156,12 +156,12 @@ export const VIDEOS: Record<string, Cena[]> = {
 
 /** fundo suave por trilha (as cenas ficam em cima) */
 export const FUNDO_TRILHA: Record<string, string> = {
-  comecando: 'linear-gradient(160deg, #fde3cc 0%, #fbd3e6 100%)',
-  apertado: 'linear-gradient(160deg, #fde8c8 0%, #f9d9c9 100%)',
-  projeto: 'linear-gradient(160deg, #d7eef8 0%, #e9e3fb 100%)',
-  fechamento: 'linear-gradient(160deg, #fbd3e6 0%, #fde3cc 100%)',
-  guardar: 'linear-gradient(160deg, #e6f2cf 0%, #fdf0c4 100%)',
-  rotina: 'linear-gradient(160deg, #ece2fb 0%, #d7eef8 100%)',
+  comecando: 'linear-gradient(160deg, #ffe1ee 0%, #fff3e6 100%)',
+  apertado: 'linear-gradient(160deg, #ffe2d6 0%, #fff4dc 100%)',
+  projeto: 'linear-gradient(160deg, #daf1fb 0%, #eef0ff 100%)',
+  fechamento: 'linear-gradient(160deg, #efe3fb 0%, #ffe9f2 100%)',
+  guardar: 'linear-gradient(160deg, #eaf4d2 0%, #fff6d6 100%)',
+  rotina: 'linear-gradient(160deg, #fff0c7 0%, #ffe7dc 100%)',
 }
 
 /** guias que entraram por último (selo "novo" no Educativo) */

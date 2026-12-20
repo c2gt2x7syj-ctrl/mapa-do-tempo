@@ -21,7 +21,7 @@ body { font-family: Figtree, system-ui, sans-serif; color: #683c11; -webkit-font
   .folha { background-color: #ffffff; background-image: radial-gradient(circle at 1.5px 1.5px, rgb(201 154 234 / .28) 1.2px, transparent 1.6px); background-size: 16px 16px; background-position: 12px 10px; }
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
   .pontos { font-family: Doto, 'IBM Plex Mono', monospace; font-weight: 900; }
-  .titulo { @apply text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-marrom; }
+  .titulo { @apply text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-marrom; }
   .font-display { font-weight: 800; letter-spacing: -0.025em; }
   .cartao { @apply bg-cinza p-4 sm:p-5; border-radius: 20px; }
   .campo { @apply w-full bg-white px-4 text-[16px] text-marrom placeholder:text-marrom/40 outline-none transition; min-height: 52px; border-radius: 14px; border: 1.5px solid #08c8ee; }

@@ -10,7 +10,7 @@ type Props = {
   setAberta: (v: boolean) => void
 }
 
-const LARGURA_LINGUA = 44
+const LARGURA_LINGUA = 34
 
 /**
  * Espaço de ideias como uma "língua" presa na borda direita da tela.
@@ -93,14 +93,14 @@ export function LinguaIdeias({ dados, alterar, aberta, setAberta }: Props) {
           onPointerCancel={fim}
           aria-expanded={aberta}
           aria-label={aberta ? 'Recolher espaço de ideias' : `Abrir espaço de ideias${ideias.length ? ` (${ideias.length})` : ''}`}
-          className="folha papel absolute top-[38%] flex touch-none select-none flex-col items-center gap-2 rounded-l-[22px] py-4 text-marrom shadow-[-8px_8px_22px_-12px_rgb(84_20_44/.45)] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
+          className="folha papel absolute top-[46%] flex touch-none select-none flex-col items-center gap-1.5 rounded-l-[18px] py-3 text-marrom shadow-[-8px_8px_22px_-12px_rgb(84_20_44/.45)] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
           style={{ left: -LARGURA_LINGUA, width: LARGURA_LINGUA, cursor: arrastando ? 'grabbing' : 'grab' }}
         >
-          <span className="grid h-7 w-7 place-items-center rounded-full mes-cheio"><Lightbulb size={15} /></span>
-          <span className="text-[13px] font-bold leading-none tracking-[-0.01em]" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>ideias</span>
+          <span className="grid h-6 w-6 place-items-center rounded-full mes-cheio"><Lightbulb size={13} /></span>
+          <span className="text-[11px] font-bold leading-none tracking-[.02em]" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>ideias</span>
           {ideias.length > 0 && <span className="mono rounded-full bg-white px-1.5 text-[10px] font-semibold">{ideias.length}</span>}
           {/* risquinho de puxar */}
-          <span aria-hidden className="mt-1 h-6 w-[3px] rounded-full bg-marrom/25" />
+          <span aria-hidden className="mt-0.5 h-4 w-[3px] rounded-full bg-marrom/25" />
         </button>
 
         <div className="folha papel flex h-full flex-col overflow-hidden rounded-l-[28px] shadow-[-24px_0_48px_-24px_rgb(84_20_44/.45)]">

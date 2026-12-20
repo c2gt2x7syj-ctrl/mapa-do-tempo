@@ -33,7 +33,7 @@ export function Simbolo({ forma, cheio = true, tam = 16 }: { forma: Forma; cheio
 }
 
 export function Titulo({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <h2 className={`titulo text-3xl ${className}`}>{children}</h2>
+  return <h2 className={`titulo ${className}`}>{children}</h2>
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
