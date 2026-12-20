@@ -40,4 +40,15 @@ describe('gerarAvisos', () => {
     expect(av.map((a) => a.dia)).toEqual(['2026-12-18'])
     expect(av[0].titulo).toBe('Em 3 dias: Aluguel')
   })
+
+  it('monta alarmes no minuto certo, com fuso de Brasília', () => {
+    const d = base()
+    d.marcos.push({ id: 'r', titulo: 'Call', data: '2026-12-21', tipo: 'reuniao', impactaCaixa: false, hora: '09:15', alarme: 30 })
+    d.marcos.push({ id: 'v', titulo: 'Viagem', data: '2026-12-22', tipo: 'viagem', impactaCaixa: false, alarme: 1440 })
+    const av = gerarAvisos(d, [], '2026-12-18')
+    const call = av.find((a) => a.titulo === 'Em 30 min: Call')!
+    expect(call.em).toBe('2026-12-21T08:45:00-03:00')
+    const viagem = av.find((a) => a.titulo === 'Amanhã: Viagem')!
+    expect(viagem.em).toBe('2026-12-21T09:00:00-03:00')
+  })
 })

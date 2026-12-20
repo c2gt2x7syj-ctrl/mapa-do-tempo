@@ -101,3 +101,7 @@ input[type="date"].campo::-webkit-date-and-time-value { text-align: left; margin
 @keyframes mini-pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 @keyframes mini-entra { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .55; transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .mini * { animation: none !important; } }
+/* sino do lembrete balança quando ligado */
+.sino svg { animation: sino 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes sino { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 82% { transform: rotate(-12deg); } 89% { transform: rotate(8deg); } 95% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .sino svg { animation: none; } }

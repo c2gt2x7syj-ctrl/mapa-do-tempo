@@ -28,6 +28,7 @@ export function icsEvento(m: Marco) {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ocupretar//Mapa do Tempo//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     `UID:${m.id}@mapa.ocupretar.com.br`, `DTSTAMP:${agora}`, ini, fim, `SUMMARY:${esc(m.titulo)}`, `DESCRIPTION:${esc(detalhes(m))}`,
     m.local || m.link ? `LOCATION:${esc(m.local || m.link || '')}` : '', m.link ? `URL:${m.link}` : '',
+    ...(m.alarme === undefined ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(m.titulo)}`, m.hora ? `TRIGGER:-PT${m.alarme}M` : `TRIGGER:${m.alarme >= 1440 ? '-PT15H' : 'PT9H'}`, 'END:VALARM']),
     'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n')
 }
 

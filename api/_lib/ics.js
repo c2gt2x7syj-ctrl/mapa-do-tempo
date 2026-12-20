@@ -152,17 +152,19 @@ export function escreverIcs(dados) {
   const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
   const fontesIcs = new Set((dados.fontes || []).filter((f) => f.tipo === 'ics').map((f) => f.id))
   const ev = []
-  const vevento = (uid, data, hora, horaFim, titulo, desc, local, url) => {
+  const vevento = (uid, data, hora, horaFim, titulo, desc, local, url, alarme) => {
+    const al = alarme === undefined || alarme === null ? [] : ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(titulo)}`,
+      hora ? `TRIGGER:-PT${alarme}M` : `TRIGGER:${alarme >= 1440 ? '-PT15H' : 'PT9H'}`, 'END:VALARM']
     ev.push('BEGIN:VEVENT', `UID:${uid}@mapa.ocupretar.com.br`, `DTSTAMP:${agora}`,
       hora ? `DTSTART;TZID=${TZ}:${carimbo(data, hora)}` : `DTSTART;VALUE=DATE:${carimbo(data)}`,
       hora ? `DTEND;TZID=${TZ}:${carimbo(data, horaFim || maisUmaHora(hora))}` : `DTEND;VALUE=DATE:${carimbo(diaSeguinte(data))}`,
-      `SUMMARY:${esc(titulo)}`, desc ? `DESCRIPTION:${esc(desc)}` : '', local ? `LOCATION:${esc(local)}` : '', url ? `URL:${url}` : '', 'END:VEVENT')
+      `SUMMARY:${esc(titulo)}`, desc ? `DESCRIPTION:${esc(desc)}` : '', local ? `LOCATION:${esc(local)}` : '', url ? `URL:${url}` : '', ...al, 'END:VEVENT')
   }
   for (const m of dados.marcos || []) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(m.data || '')) continue
     if (m.origem && fontesIcs.has(m.origem.fonteId)) continue // veio da sua agenda: não devolve duplicado
     const desc = [NOMES[m.tipo] || '', m.notas, m.link ? `Link da reunião: ${m.link}` : '', m.impactaCaixa ? 'Mexe no bolso' : '', 'Mapa do Tempo · mapa.ocupretar.com.br'].filter(Boolean).join('\n')
-    vevento(m.id, m.data, m.hora, m.horaFim, (m.feito ? '✓ ' : '') + m.titulo, desc, m.local || m.link, m.link)
+    vevento(m.id, m.data, m.hora, m.horaFim, (m.feito ? '✓ ' : '') + m.titulo, desc, m.local || m.link, m.link, m.feito ? undefined : m.alarme)
   }
   for (const l of dados.lancamentos || []) {
     if (l.status !== 'previsto' || l.tipo === 'entrada' || l.marcoId || !/^\d{4}-\d{2}-\d{2}$/.test(l.data || '')) continue

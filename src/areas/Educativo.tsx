@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Play, X } from 'lucide-react'
 import { VideoGuia } from '../components/VideoGuia'
+import { Passos } from '../components/ui'
 import { duracaoVideo, FUNDO_TRILHA, NOVOS, VIDEOS } from '../content/videos'
 import { tintaSobre } from '../lib/catalogo'
 import type { Area, Dados, Guia, Painel as PainelId } from '../types'
@@ -52,6 +53,13 @@ export default function Educativo({ dados, alterar, ciclo, irPara }: Props) {
         </div>
         <Anel valor={lidosN} total={GUIAS.length} />
       </div>
+
+      <Passos titulo="Como usar o material" passos={[
+        { n: '1', t: 'Assista o vídeo', d: 'um minuto, com trilha' },
+        { n: '2', t: 'Leia o guia', d: 'dois minutos e um critério' },
+        { n: '3', t: 'Faça no app', d: 'um botão leva direto' },
+        { n: '4', t: 'Marque como lido', d: 'a trilha mostra o caminho' },
+      ]} />
 
       {/* vídeos de 1 minuto */}
       <section aria-labelledby="t-videos">

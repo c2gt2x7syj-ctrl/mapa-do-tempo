@@ -16,6 +16,8 @@ export interface Marco {
   /** HH:MM (sem hora = dia inteiro) */
   hora?: string
   horaFim?: string
+  /** lembrete em minutos antes (da hora do evento ou das 9h, se for o dia inteiro); vazio = sem */
+  alarme?: number
   /** link da reunião (Google Meet, Zoom…) */
   link?: string
   local?: string

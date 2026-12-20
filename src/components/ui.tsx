@@ -54,3 +54,34 @@ export function Folha({ titulo, onFechar, children }: { titulo: string; onFechar
     </div>
   )
 }
+
+/** passos em pílulas compactas (círculo com número + título + legenda mono), rolam pro lado */
+export function Passos({ titulo, passos }: { titulo: string; passos: { n: string; t: string; d: string; f?: () => void }[] }) {
+  return (
+    <section aria-label={titulo}>
+      <p className="mb-2.5 text-[15px] font-bold">{titulo}</p>
+      <ol className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+        {passos.map((p) => {
+          const corpo = (
+            <>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full mes-cheio text-[18px] font-black">{p.n}</span>
+              <span className="min-w-0">
+                <span className="block whitespace-nowrap text-[15px] font-semibold leading-tight">{p.t}</span>
+                <span className="mono mt-0.5 block whitespace-nowrap text-[10px] uppercase tracking-[.06em] text-marrom/55">{p.d}</span>
+              </span>
+            </>
+          )
+          return (
+            <li key={p.n} className="shrink-0 snap-start">
+              {p.f ? (
+                <button onClick={p.f} className="flex items-center gap-3 rounded-full bg-cinza py-1.5 pl-1.5 pr-5 text-left transition active:scale-[.98] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">{corpo}</button>
+              ) : (
+                <div className="flex items-center gap-3 rounded-full bg-cinza py-1.5 pl-1.5 pr-5">{corpo}</div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}

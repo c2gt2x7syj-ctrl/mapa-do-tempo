@@ -1,5 +1,5 @@
 // Mapa do Tempo · envio dos avisos (Web Push sem dependências: RFC 8291 aes128gcm + VAPID RFC 8292)
-// GET  (cron diário da Vercel, 8h de Brasília): envia os avisos do dia.
+// GET  (a cada 5 min pelo pg_cron do Supabase): envia alarmes que chegaram e, a partir das 8h, o resumo do dia.
 // POST { acao: 'teste', endpoint, auth }: manda um aviso de teste pro próprio aparelho.
 // A chave privada fica só na variável MAPA_PUSH_CHAVE da Vercel.
 import crypto from 'node:crypto'
@@ -87,10 +87,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method !== 'GET') return json(res, 405, { ok: false })
-  // cron: só a partir das 7h de Brasília (o envio é idempotente, mas aviso de madrugada não)
-  if (horaBR() < 7) return json(res, 200, { ok: true, cedo: true })
+  // relógio (pg_cron a cada 5 min + cron diário da Vercel): alarmes na hora; resumos do dia a partir das 8h (regra no SQL)
   try {
-    const lote = (await rpc('mapa_push_lote', { p_segredo: k.segredo, p_hoje: hojeBR() })) || []
+    const lote = (await rpc('mapa_push_lote2', { p_segredo: k.segredo, p_agora: new Date().toISOString() })) || []
     let enviados = 0
     for (let i = 0; i < lote.length; i += 20) {
       await Promise.all(lote.slice(i, i + 20).map(async (a) => {

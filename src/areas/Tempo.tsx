@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { avisosLigados } from '../lib/useAvisos'
-import { CalendarPlus, MapPin, Pencil, Video } from 'lucide-react'
+import { BellRing, CalendarPlus, ChevronLeft, ChevronRight, MapPin, Pencil, Video } from 'lucide-react'
 import { baixarIcs, googleAgendaUrl, URL_NOVO_MEET } from '../lib/agenda'
 import { NOME_ORIGEM } from '../lib/fontes'
-import { ArrowRight, Bell, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet, X } from 'lucide-react'
+import { Bell, Check, Coins, Lightbulb, Plus, Target, Trash2, Wallet } from 'lucide-react'
 import type { Area, Ciclo, Dados, Forma, Intencao, Marco, Painel as PainelId, TipoMarco } from '../types'
-import { Folha, Painel, Simbolo, Titulo, Vazio } from '../components/ui'
+import { Folha, Painel, Passos, Simbolo, Titulo, Vazio } from '../components/ui'
 import { linhasDoCiclo } from '../lib/season'
 import { TIPOS_MARCO } from '../lib/catalogo'
 import { brl, dataNoCiclo, DIAS_SEMANA, diaDe, diasNoMes, FORMAS, hoje, iso, MESES, novoId, parseCiclo, primeiroDiaSemana, proximaForma } from '../lib/util'
 
 const MEXE_NO_CAIXA: TipoMarco[] = ['imposto', 'vencimento', 'viagem', 'lancamento']
+const DIA_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const DIA_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 
 interface Props {
@@ -38,7 +39,7 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
 
   useEffect(() => setSelecionado(hojeIso.startsWith(ciclo) ? hojeIso : dataNoCiclo(ciclo, 1)), [ciclo, hojeIso])
 
-  const abrirMarco = () => { setFormMarco(true); setTimeout(() => { refTituloMarco.current?.focus(); refTituloMarco.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 80) }
+  const abrirMarco = () => { setFormMarco(true); setTimeout(() => refTituloMarco.current?.focus({ preventScroll: true }), 320) }
   const focarPrior = () => setTimeout(() => { refPrior.current?.focus(); refPrior.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 60)
   const focarIdeia = () => irPara('tempo', 'nova-ideia')
 
@@ -72,6 +73,8 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
         ]}
         onLancar={() => irPara('caixa', 'novo-lancamento')}
       />
+
+      <Agenda dados={dados} hoje={hojeIso} onAbrir={setAberto} onFeito={alternarFeito} onNovo={abrirMarco} />
 
       {vazioTotal && <Comecar onMarco={abrirMarco} onPrior={focarPrior} onCaixa={() => irPara('caixa', 'novo-lancamento')} />}
 
@@ -131,13 +134,17 @@ export default function Tempo({ dados, alterar, ciclo, intencao, irPara }: Props
       <section aria-labelledby="t-marcos">
         <div className="mb-3 flex items-end justify-between gap-3">
           <Titulo><span id="t-marcos">Eventos</span></Titulo>
-          <button className="btn-claro" onClick={() => (formMarco ? setFormMarco(false) : abrirMarco())} aria-expanded={formMarco}>
-            {formMarco ? <X size={16} /> : <Plus size={16} />} {formMarco ? 'Fechar' : 'Novo evento'}
+          <button className="btn-claro" onClick={abrirMarco}>
+            <Plus size={16} /> Novo evento
           </button>
         </div>
-        {formMarco && <FormMarco inputRef={refTituloMarco} ciclo={ciclo} dataInicial={selecionado} onSalvar={(m) => { alterar((d) => ({ ...d, marcos: [...d.marcos, m] })); setFormMarco(false) }} />}
+        {formMarco && (
+          <Folha titulo="Novo evento" onFechar={() => setFormMarco(false)}>
+            <FormMarco inputRef={refTituloMarco} ciclo={ciclo} dataInicial={selecionado} onSalvar={(m) => { alterar((d) => ({ ...d, marcos: [...d.marcos, m] })); setFormMarco(false); setSelecionado(m.data) }} />
+          </Folha>
+        )}
         {marcosDoMes.length === 0 ? (
-          !formMarco && <Vazio>Nada marcado ainda. Se tem data e pesa no mês, entra aqui: entrega, boleto, viagem, folga.</Vazio>
+          <Vazio>Nada marcado ainda. Se tem data e pesa no mês, entra aqui: entrega, boleto, viagem, folga.</Vazio>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {marcosDoMes.map((m) => {
@@ -362,27 +369,28 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef, inicial }: { ciclo:
   const [data, setData] = useState(inicial?.data ?? (dataInicial && dataInicial.startsWith(ciclo) ? dataInicial : dataNoCiclo(ciclo, 1)))
   const [tipo, setTipo] = useState<TipoMarco>(inicial?.tipo ?? 'projeto')
   const [caixa, setCaixa] = useState(inicial?.impactaCaixa ?? false)
+  const [alarme, setAlarme] = useState<number | undefined>(inicial ? inicial.alarme : undefined)
   const [hora, setHora] = useState(inicial?.hora ?? '')
   const [horaFim, setHoraFim] = useState(inicial?.horaFim ?? '')
   const [link, setLink] = useState(inicial?.link ?? '')
   const [local, setLocal] = useState(inicial?.local ?? '')
   const [notas, setNotas] = useState(inicial?.notas ?? '')
-  const [mais, setMais] = useState(!!(inicial?.hora || inicial?.link || inicial?.local || inicial?.notas))
+  const [mais, setMais] = useState(!!(inicial?.link || inicial?.local || inicial?.notas))
   const [msg, setMsg] = useState('')
   return (
-    <form className="cartao mb-4 space-y-4" onSubmit={(e) => {
+    <form className="space-y-5" onSubmit={(e) => {
       e.preventDefault()
       if (!titulo.trim()) return setMsg('Dê um nome ao evento.')
       if (!data) return setMsg('Escolha a data.')
       if (link.trim() && !/^https:\/\//.test(link.trim())) return setMsg('O link da reunião precisa começar com https://')
       if (horaFim && !hora) return setMsg('Coloque a hora de início também.')
       onSalvar({ ...(inicial ?? {}), id: inicial?.id ?? novoId(), titulo: titulo.trim(), data, tipo, impactaCaixa: caixa,
-        hora: hora || undefined, horaFim: hora && horaFim && horaFim > hora ? horaFim : undefined,
+        hora: hora || undefined, horaFim: hora && horaFim && horaFim > hora ? horaFim : undefined, alarme,
         link: link.trim() || undefined, local: local.trim() || undefined, notas: notas.trim() || undefined })
     }}>
       <div>
         <label className="rotulo" htmlFor="m-tit">Nome</label>
-        <input id="m-tit" ref={inputRef} className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Entrega, reunião com cliente, DAS do MEI…" maxLength={80} />
+        <input id="m-tit" ref={inputRef} className="campo !text-[18px] font-semibold" value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Entrega, reunião com cliente, DAS do MEI…" maxLength={80} />
       </div>
       <div>
         <span className="rotulo">Tipo</span>
@@ -395,18 +403,16 @@ function FormMarco({ ciclo, dataInicial, onSalvar, inputRef, inicial }: { ciclo:
           ) })}
         </div>
       </div>
-      <div>
-        <label className="rotulo" htmlFor="m-data">Data</label>
-        <input id="m-data" type="date" className="campo" value={data} onChange={(e) => setData(e.target.value)} />
+      <FaixaDias data={data} setData={setData} />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0"><label className="rotulo" htmlFor="m-hora">Começa (opcional)</label><input id="m-hora" type="time" className="campo" value={hora} onChange={(e) => setHora(e.target.value)} /></div>
+        <div className="min-w-0"><label className="rotulo" htmlFor="m-fim">Termina</label><input id="m-fim" type="time" className="campo" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} disabled={!hora} /></div>
       </div>
+      <Lembrete alarme={alarme} setAlarme={setAlarme} comHora={!!hora} />
       {!mais ? (
-        <button type="button" className="btn-mini" onClick={() => setMais(true)}><Plus size={14} /> Hora, link da reunião, local</button>
+        <button type="button" className="btn-mini" onClick={() => setMais(true)}><Plus size={14} /> Link da reunião, local, notas</button>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0"><label className="rotulo" htmlFor="m-hora">Começa</label><input id="m-hora" type="time" className="campo" value={hora} onChange={(e) => setHora(e.target.value)} /></div>
-            <div className="min-w-0"><label className="rotulo" htmlFor="m-fim">Termina</label><input id="m-fim" type="time" className="campo" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} /></div>
-          </div>
           <div>
             <label className="rotulo" htmlFor="m-link">Link da reunião (online)</label>
             <input id="m-link" type="url" inputMode="url" className="campo" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://meet.google.com/… ou https://zoom.us/…" />
@@ -452,6 +458,7 @@ function FolhaEvento({ m, dados, onFechar, onSalvar, onFeito, onApagar }: { m: M
             {m.feito && <span className="etiqueta">feito</span>}
           </div>
           <p className="text-[17px] font-semibold first-letter:uppercase">{quando}</p>
+          {m.alarme !== undefined && <p className="inline-flex items-center gap-2 rounded-full bg-[#fde3cc] px-3 py-1.5 text-sm font-semibold"><BellRing size={15} /> Lembrete: {nomeAlarme(m).toLowerCase()}</p>}
           {m.link && <a className="btn btn-largo" href={m.link} target="_blank" rel="noreferrer"><Video size={18} /> Entrar na reunião</a>}
           {m.local && <a className="link block text-sm" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.local)}`} target="_blank" rel="noreferrer"><MapPin size={14} className="mr-1 inline" />{m.local}</a>}
           {m.notas && <p className="whitespace-pre-wrap text-sm text-marrom/80">{m.notas}</p>}
@@ -477,25 +484,135 @@ function FolhaEvento({ m, dados, onFechar, onSalvar, onFeito, onApagar }: { m: M
 }
 
 function Comecar({ onMarco, onPrior, onCaixa }: { onMarco: () => void; onPrior: () => void; onCaixa: () => void }) {
-  const passos = [
-    { n: '1', t: 'Marque o que tem data', d: 'Entrega, boleto, viagem. Só o que tem dia.', b: 'Evento', f: onMarco },
-    { n: '2', t: 'Escolha até três prioridades', d: 'O resto pode esperar. De verdade.', b: 'Escolher', f: onPrior },
-    { n: '3', t: 'Anote o que entra e o que sai', d: 'O saldo livre se faz sozinho.', b: 'Caixa', f: onCaixa },
-  ]
+  return <Passos titulo="Três passos e o mês ganha forma" passos={[
+    { n: '1', t: 'Marque o que tem data', d: 'entrega, boleto, viagem', f: onMarco },
+    { n: '2', t: 'Até três prioridades', d: 'o resto pode esperar', f: onPrior },
+    { n: '3', t: 'O que entra e o que sai', d: 'o saldo se faz sozinho', f: onCaixa },
+  ]} />
+}
+
+
+/** faixa de dias em bolinhas (a escolhida fica cheia), como na referência; troca de semana nas setas */
+function FaixaDias({ data, setData }: { data: string; setData: (d: string) => void }) {
+  const base = dataDe(data)
+  const domingo = new Date(base); domingo.setDate(base.getDate() - base.getDay())
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const dias = Array.from({ length: 7 }, (_, k) => { const d = new Date(domingo); d.setDate(domingo.getDate() + k); return d })
+  const mover = (n: number) => { const d = new Date(base); d.setDate(base.getDate() + n); setData(iso(d)) }
+  const hojeIso = hoje()
   return (
-    <section aria-labelledby="t-comecar">
-      <h2 id="t-comecar" className="titulo mb-3 text-2xl">Três passos e o mês ganha forma</h2>
-      <ol className="space-y-2">
-        {passos.map((p) => (
-          <li key={p.n}>
-            <button onClick={p.f} className="mes-cheio flex w-full items-center gap-3 rounded-[20px] p-3.5 text-left transition active:scale-[.99] focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-lima text-lg font-black text-marrom">{p.n}</span>
-              <span className="min-w-0 flex-1 text-sm"><b className="block text-[16px]">{p.t}</b><span className="opacity-75">{p.d}</span></span>
-              <ArrowRight size={18} className="shrink-0" />
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <span className="rotulo !mb-0 first-letter:uppercase">{MESES[base.getMonth()]} {base.getFullYear()}</span>
+        <div className="flex items-center gap-1">
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-full bg-cinza" aria-label="Semana anterior" onClick={() => mover(-7)}><ChevronLeft size={16} /></button>
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-full bg-cinza" aria-label="Próxima semana" onClick={() => mover(7)}><ChevronRight size={16} /></button>
+          <label className="relative ml-1 grid h-9 place-items-center rounded-full bg-cinza px-3 text-[12px] font-semibold">
+            Outra data
+            <input type="date" aria-label="Escolher outra data" className="absolute inset-0 opacity-0" value={data} onChange={(e) => e.target.value && setData(e.target.value)} />
+          </label>
+        </div>
+      </div>
+      <div className="grid grid-cols-7 gap-1.5" role="radiogroup" aria-label="Dia do evento">
+        {dias.map((d) => {
+          const k = iso(d), on = k === data
+          return (
+            <button type="button" key={k} role="radio" aria-checked={on} onClick={() => setData(k)} className="flex flex-col items-center gap-1 focus-visible:outline-none">
+              <span className={`mono text-[10px] uppercase ${on ? 'text-marrom' : 'text-marrom/55'}`}>{DIA_CURTO[d.getDay()]}</span>
+              <span className={`grid aspect-square w-full max-w-[46px] place-items-center rounded-full text-[16px] font-semibold transition ${on ? 'bg-marrom text-creme' : k === hojeIso ? 'bg-white ring-2 ring-[var(--mes-forte)]' : 'bg-white'}`}>{d.getDate()}</span>
             </button>
-          </li>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+const OPCOES_ALARME_HORA: [number | undefined, string][] = [[undefined, 'Sem'], [0, 'Na hora'], [10, '10 min antes'], [30, '30 min antes'], [60, '1 h antes'], [1440, '1 dia antes']]
+const OPCOES_ALARME_DIA: [number | undefined, string][] = [[undefined, 'Sem'], [0, 'No dia, 9h'], [1440, 'Na véspera, 9h']]
+export const nomeAlarme = (m: Pick<Marco, 'alarme' | 'hora'>) => (m.alarme === undefined ? '' : (m.hora ? OPCOES_ALARME_HORA : OPCOES_ALARME_DIA).find(([v]) => v === m.alarme)?.[1] ?? `${m.alarme} min antes`)
+
+/** cartão de lembrete (referência 3): o alarme chega como aviso no celular */
+function Lembrete({ alarme, setAlarme, comHora }: { alarme: number | undefined; setAlarme: (v: number | undefined) => void; comHora: boolean }) {
+  const opcoes = comHora ? OPCOES_ALARME_HORA : OPCOES_ALARME_DIA
+  useEffect(() => { if (alarme !== undefined && !opcoes.some(([v]) => v === alarme)) setAlarme(comHora ? 30 : 0) }, [comHora]) // eslint-disable-line react-hooks/exhaustive-deps
+  const ligados = avisosLigados()
+  return (
+    <div className="relative overflow-hidden rounded-[20px] bg-[#fde3cc] p-4">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[17px] font-bold">Lembrete</p>
+          <p className="text-[13px] text-marrom/75">{comHora ? 'Um alarme no celular antes de começar.' : 'Sem hora marcada: o alarme toca às 9h.'}</p>
+        </div>
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ${alarme !== undefined ? 'sino' : ''}`} style={{ color: 'var(--mes-forte)' }}><BellRing size={24} /></span>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Lembrete">
+        {opcoes.map(([v, nome]) => (
+          <button type="button" key={nome} role="radio" aria-checked={alarme === v} onClick={() => setAlarme(v)}
+            className={`h-10 rounded-full px-4 text-[13px] font-semibold transition ${alarme === v ? 'bg-marrom text-creme' : 'bg-white/80'}`}>{nome}</button>
         ))}
-      </ol>
+      </div>
+      {alarme !== undefined && !ligados && <p className="mt-3 text-[12px] font-semibold">Pra tocar no celular, ligue os avisos em Conta e ajustes › Avisos.</p>}
+    </div>
+  )
+}
+
+/** resumo das atividades (referência 4): hoje e os próximos dias, com horário, lembrete e check */
+function Agenda({ dados, hoje: hojeIso, onAbrir, onFeito, onNovo }: { dados: Dados; hoje: string; onAbrir: (id: string) => void; onFeito: (id: string) => void; onNovo: () => void }) {
+  const fim = (() => { const d = dataDe(hojeIso); d.setDate(d.getDate() + 6); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
+  type Linha = { id: string; dia: string; hora?: string; titulo: string; cor: string; tinta: string; alarme: boolean; feito: boolean; evento: boolean; link?: string }
+  const linhas: Linha[] = ([
+    ...dados.marcos.filter((m) => m.data >= hojeIso && m.data <= fim).map((m) => ({ id: m.id, dia: m.data, hora: m.hora, titulo: m.titulo, cor: TIPOS_MARCO[m.tipo].cor, tinta: TIPOS_MARCO[m.tipo].tinta, alarme: m.alarme !== undefined, feito: !!m.feito, evento: true, link: m.link })),
+    ...dados.lancamentos.filter((l) => l.status === 'previsto' && l.tipo !== 'entrada' && !l.marcoId && l.data >= hojeIso && l.data <= fim).map((l) => ({ id: l.id, dia: l.data, titulo: `${l.categoria} · ${brl(l.valor)}`, cor: '#f5b819', tinta: '#683c11', alarme: false, feito: false, evento: false })),
+  ] as Linha[]).sort((a, b) => (a.dia + (a.hora ?? '99')).localeCompare(b.dia + (b.hora ?? '99')))
+  const dias = [...new Set([hojeIso, ...linhas.map((l) => l.dia)])].sort()
+  return (
+    <section aria-labelledby="t-agenda">
+      <div className="mb-1 flex items-end justify-between">
+        <Titulo><span id="t-agenda">Agenda</span></Titulo>
+        <button className="btn-mini" onClick={onNovo}><Plus size={14} /> Evento</button>
+      </div>
+      {dias.map((dia) => {
+        const ehHoje = dia === hojeIso
+        const doDia = linhas.filter((l) => l.dia === dia)
+        const d = dataDe(dia)
+        return (
+          <div key={dia} className="pt-4">
+            <div className="flex items-baseline justify-between border-b-2 pb-1.5" style={{ borderColor: ehHoje ? 'var(--mes-forte)' : 'rgb(104 60 17 / .8)' }}>
+              <span className="text-[19px] font-bold tracking-[-0.01em]" style={ehHoje ? { color: 'var(--mes-forte)' } : undefined}>{ehHoje ? 'Hoje' : `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`}</span>
+              <span className="text-[15px] font-medium first-letter:uppercase" style={{ color: ehHoje ? 'var(--mes-forte)' : 'rgb(104 60 17 / .45)' }}>{ehHoje ? `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)} · ` : ''}{DIA_LONGO[d.getDay()]}</span>
+            </div>
+            {doDia.length === 0 ? (
+              <p className="border-b border-marrom/10 py-3 text-[14px] text-marrom/55">Dia livre por enquanto.</p>
+            ) : (
+              <ul>
+                {doDia.map((l) => {
+                  const destaque = !!(l.hora || l.alarme)
+                  return (
+                    <li key={l.id} className="flex items-center gap-3 border-b border-marrom/10 py-2.5">
+                      <button className={`min-w-0 flex-1 text-left text-[15px] ${l.feito ? 'text-marrom/40 line-through' : ''}`} onClick={() => (l.evento ? onAbrir(l.id) : undefined)} disabled={!l.evento}>
+                        {destaque && !l.feito ? (
+                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold" style={{ background: l.cor, color: l.tinta }}>
+                            {l.alarme && <Bell size={14} />}{l.link && !l.alarme && <Video size={14} />}
+                            <span className="truncate">{l.hora ? `${l.hora} ` : ''}{l.titulo}</span>
+                          </span>
+                        ) : (
+                          <span className="block truncate">{l.hora ? `${l.hora} ` : ''}{l.titulo}</span>
+                        )}
+                      </button>
+                      {l.evento ? (
+                        <button className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 transition ${l.feito ? 'border-marrom/40 bg-marrom/40 text-white' : 'border-marrom'}`} aria-pressed={l.feito} aria-label={l.feito ? `Reabrir ${l.titulo}` : `Concluir ${l.titulo}`} onClick={() => onFeito(l.id)}>
+                          <Check size={15} strokeWidth={3} className={l.feito ? '' : 'opacity-80'} />
+                        </button>
+                      ) : <span className="mono shrink-0 text-[10px] text-marrom/55">conta</span>}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )
+      })}
     </section>
   )
 }

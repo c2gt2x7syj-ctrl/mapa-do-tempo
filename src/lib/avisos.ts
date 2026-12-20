@@ -2,7 +2,7 @@ import type { Dados } from '../types'
 import { brl, formatarData } from './util'
 
 /** Um aviso que o servidor manda de manhã (8h de Brasília) no dia `dia`. */
-export interface Aviso { chave: string; dia: string; titulo: string; corpo: string; url: string }
+export interface Aviso { chave: string; dia: string; titulo: string; corpo: string; url: string; /** instante exato (alarme), com fuso de Brasília */ em?: string }
 
 const NOMES_TIPO: Record<string, string> = { projeto: 'Projeto', reuniao: 'Reunião', lancamento: 'Lançamento', viagem: 'Viagem', pausa: 'Pausa', imposto: 'Imposto', vencimento: 'Vencimento' }
 
@@ -51,5 +51,29 @@ export function gerarAvisos(dados: Dados, antes: number[], hoje: string, janela 
       : `${p.item.detalhe}. Tá no seu Mapa do Tempo.`
     avisos.push({ chave: dia, dia, titulo, corpo: corpo.slice(0, 280), url: '/#/tempo' })
   }
-  return avisos.slice(0, 120)
+  // alarmes: um aviso no minuto certo (o servidor confere a cada 5 minutos)
+  for (const m of dados.marcos) {
+    if (m.feito || m.alarme === undefined) continue
+    const em = momentoDoAlarme(m.data, m.hora, m.alarme)
+    if (!em || em.slice(0, 10) < hoje || em.slice(0, 10) > fim) continue
+    const quanto = m.alarme === 0 ? (m.hora ? 'Agora' : 'Hoje') : m.alarme >= 1440 ? 'Amanhã' : m.alarme >= 60 ? `Em ${m.alarme / 60} h` : `Em ${m.alarme} min`
+    avisos.push({
+      chave: `al:${m.id}:${em}`.slice(0, 80), dia: em.slice(0, 10), em,
+      titulo: `${quanto}: ${m.titulo}`.slice(0, 110),
+      corpo: [m.hora ? `${m.hora}${m.horaFim ? `–${m.horaFim}` : ''}` : 'O dia todo', m.link ? 'toque pra abrir o link da reunião no Mapa' : m.local || ''].filter(Boolean).join(' · ').slice(0, 280),
+      url: '/#/tempo',
+    })
+  }
+  return avisos.sort((a, b) => (a.em ?? a.dia).localeCompare(b.em ?? b.dia)).slice(0, 120)
+}
+
+/** "YYYY-MM-DDTHH:MM:00-03:00" do alarme (base = hora do evento ou 9h) */
+export function momentoDoAlarme(data: string, hora: string | undefined, antes: number): string | null {
+  const [a, me, d] = data.split('-').map(Number)
+  const [h, mi] = (hora || '09:00').split(':').map(Number)
+  if ([a, me, d, h, mi].some((x) => Number.isNaN(x))) return null
+  // conta em "horário de Brasília" fixo (-03:00, sem horário de verão)
+  const t = new Date(Date.UTC(a, me - 1, d, h, mi) - antes * 60000)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())}T${p(t.getUTCHours())}:${p(t.getUTCMinutes())}:00-03:00`
 }
