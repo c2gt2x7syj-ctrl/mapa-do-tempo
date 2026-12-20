@@ -121,7 +121,7 @@ export default function App() {
             <Plus size={28} strokeWidth={2.4} />
           </button>
           <BotaoArea {...ABAS[2]} ativo={area === 'educativo'} onClick={() => irPara('educativo')} />
-          <button onClick={() => irPara('conta')} aria-label={sessao ? `Conta e ajustes: ${sessao.nome ?? sessao.email}` : 'Conta e ajustes'} aria-current={area === 'conta' ? 'page' : undefined}
+          <button onClick={() => irPara('conta')} aria-label={sessao ? `Perfil: ${sessao.nome ?? sessao.email}` : 'Perfil'} aria-current={area === 'conta' ? 'page' : undefined}
             className="grid h-12 w-12 place-items-center rounded-full border-2 border-marrom text-[16px] font-bold text-marrom focus-visible:shadow-[var(--ocp-foco)] focus-visible:outline-none"
             style={{ background: sessao || area === 'conta' ? 'var(--mes-suave)' : 'transparent' }}>
             {sessao ? (sessao.nome ?? sessao.email).slice(0, 1).toUpperCase() : <User size={20} />}
